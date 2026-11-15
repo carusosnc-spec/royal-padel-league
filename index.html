@@ -1660,7 +1660,7 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
 <button type="button" id="opRoyalBetTab" onclick="showOperatorSection('royalbet')">🎰 Console Royal Bet Lab</button>
 </div>
 </div>
-<div id="operatorRoyalBetSection" class="hidden"><div class="card" style="padding:0;overflow:hidden"><h2 style="padding:16px 16px 0">🎰 Console di supervisione Royal Bet Lab</h2><div class="muted" style="padding:0 16px 12px">Mercati, quote, puntate, portafogli e operazioni di supervisione. Le modifiche sono tracciate e i rimborsi passano dal sistema crediti.</div><iframe id="rplRoyalBetOperatorFrame" title="Console Royal Bet Lab operatore" src="./royal-bet-operator.html?v=9.1.80" loading="lazy" referrerpolicy="same-origin" style="display:block;width:100%;height:78vh;min-height:650px;border:0;background:#07121e;border-radius:0 0 12px 12px;overflow:hidden"></iframe></div></div>
+<div id="operatorRoyalBetSection" class="hidden"><div class="card" style="padding:0;overflow:hidden"><h2 style="padding:16px 16px 0">🎰 Console di supervisione Royal Bet Lab</h2><div class="muted" style="padding:0 16px 12px">Mercati, quote, puntate, portafogli e operazioni di supervisione. Le modifiche sono tracciate e i rimborsi passano dal sistema crediti.</div><iframe id="rplRoyalBetOperatorFrame" title="Console Royal Bet Lab operatore" src="./royal-bet-operator.html?v=10.0.5" loading="eager" referrerpolicy="same-origin" scrolling="no" style="display:block;width:100%;height:900px;min-height:78vh;border:0;background:#07121e;border-radius:0 0 12px 12px"></iframe></div></div>
 <div id="operatorVotingSection" class="hidden">
 <div class="card">
 <h2>🗳️ Votazioni settimanali</h2>
@@ -1695,7 +1695,7 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
 <div class="card" style="padding:0;overflow:hidden">
 <h2 style="padding:16px 16px 0">📊 Console di controllo votazioni</h2>
 <div class="muted" style="padding:0 16px 12px">Controlla partecipazione, non votanti e stato dei dispositivi senza uscire dall’Area Riservata.</div>
-<iframe title="Console di controllo votazioni RPL" src="/royal-padel-league/console-votazioni.html" loading="lazy" referrerpolicy="same-origin" style="display:block;width:100%;height:78vh;min-height:650px;border:0;background:#07121e;border-radius:0 0 12px 12px;overflow:hidden"></iframe>
+<iframe id="rplVoteConsoleFrame" title="Console di controllo votazioni RPL" src="./console-votazioni.html?v=10.0.5" loading="eager" referrerpolicy="same-origin" scrolling="no" style="display:block;width:100%;height:1050px;min-height:78vh;border:0;background:#07121e;border-radius:0 0 12px 12px"></iframe>
 </div>
 </div>
 <div id="operatorNotificationsSection" class="hidden">
@@ -2828,15 +2828,49 @@ async function resetSelectedPlayerPassword(){
 window.loadPlayerAccountResetList=loadPlayerAccountResetList;
 window.resetSelectedPlayerPassword=resetSelectedPlayerPassword;
 
+// Caricamento e dimensionamento affidabile delle console incorporate, anche su iPhone.
+const rplOperatorConsoleObservers = new WeakMap();
+function rplPrepareOperatorConsoleFrame(frameId){
+  const frame=$(frameId); if(!frame) return;
+  frame.loading="eager";
+  const resizeFrame=()=>{
+    try{
+      const doc=frame.contentDocument;
+      if(!doc || !doc.documentElement) return;
+      const measure=()=>{
+        const body=doc.body, root=doc.documentElement;
+        const height=Math.max(body?.scrollHeight||0,body?.offsetHeight||0,root.scrollHeight||0,root.offsetHeight||0);
+        if(height>0) frame.style.height=Math.max(height+8,Math.round(window.innerHeight*.78),850)+"px";
+      };
+      measure();
+      const previous=rplOperatorConsoleObservers.get(frame);
+      if(previous) previous.disconnect();
+      if(typeof ResizeObserver!=="undefined"){
+        const observer=new ResizeObserver(measure);
+        if(doc.body) observer.observe(doc.body);
+        if(doc.documentElement) observer.observe(doc.documentElement);
+        rplOperatorConsoleObservers.set(frame,observer);
+      }
+      doc.defaultView?.addEventListener("resize",measure);
+    }catch(e){ /* Se il browser limita l'accesso, resta disponibile lo scorrimento interno. */ }
+  };
+  if(!frame.dataset.rplResizeBound){
+    frame.addEventListener("load",resizeFrame);
+    frame.dataset.rplResizeBound="1";
+  }
+  // Se la pagina è già stata caricata mentre la sezione era nascosta, ricalcola ora.
+  requestAnimationFrame(()=>requestAnimationFrame(resizeFrame));
+}
+
 function showOperatorSection(which){
   const m=$("operatorMatchSection"), c=$("operatorCalendarSection"), v=$("operatorVotingSection"), vc=$("operatorVoteConsoleSection"), p=$("operatorConfirmSection"), n=$("operatorNotificationsSection"), a=$("operatorAccountsSection"); const rb=$("operatorRoyalBetSection");
   const mt=$("opMatchTab"), ct=$("opCalendarTab"), vt=$("opVotingTab"), vct=$("opVoteConsoleTab"), pt=$("opConfirmTab"), nt=$("opNotifyTab"), at=$("opAccountsTab");
   [m,c,v,vc,p,n,a,rb].forEach(x=>x?.classList.add("hidden"));
   [mt,ct,vt,vct,pt,nt,at,$("opRoyalBetTab")].forEach(x=>x?.classList.remove("primary"));
-  if(which==="royalbet"){rb?.classList.remove("hidden");$("opRoyalBetTab")?.classList.add("primary");window.rplSendOperatorBetSession?.();}
+  if(which==="royalbet"){rb?.classList.remove("hidden");$("opRoyalBetTab")?.classList.add("primary");rplPrepareOperatorConsoleFrame("rplRoyalBetOperatorFrame");window.rplSendOperatorBetSession?.();}
   else if(which==="calendar"){c?.classList.remove("hidden");ct?.classList.add("primary");fillCalendarPlayers();renderCalendarWeek();loadCalendarWeeks();}
   else if(which==="voting"){v?.classList.remove("hidden");vt?.classList.add("primary");setPollCreateDefaults();initPollOptionRows();loadOperatorVoting();}
-  else if(which==="voteconsole"){vc?.classList.remove("hidden");vct?.classList.add("primary");}
+  else if(which==="voteconsole"){vc?.classList.remove("hidden");vct?.classList.add("primary");rplPrepareOperatorConsoleFrame("rplVoteConsoleFrame");}
   else if(which==="confirm"){p?.classList.remove("hidden");pt?.classList.add("primary");loadOperatorPendingMatches();}
   else if(which==="notifications"){n?.classList.remove("hidden");nt?.classList.add("primary");window.rplLoadNotifyPlayers?.();window.rplLoadNotifyDeviceStatus?.();}
   else if(which==="accounts"){a?.classList.remove("hidden");at?.classList.add("primary");loadAccountImportTemplate();loadPlayerAccountResetList();}
@@ -6286,74 +6320,4 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))close();});
 })();
 </script>
-
-<style id="rpl-mobile-operator-console-layout-fix">
-#operatorVoteConsoleSection,#operatorRoyalBetSection,
-#operatorVoteConsoleSection .card,#operatorRoyalBetSection .card{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
-#operatorVoteConsoleSection iframe,#operatorRoyalBetSection iframe{display:block;width:100%;max-width:100%;border:0;overflow:hidden}
-@media(max-width:700px){
-  #operatorVoteConsoleSection,#operatorRoyalBetSection{scroll-margin-top:12px}
-  #operatorVoteConsoleSection .card,#operatorRoyalBetSection .card{padding:0!important;overflow:visible!important}
-  #operatorVoteConsoleSection iframe,#operatorRoyalBetSection iframe{height:78vh;min-height:650px;max-height:none}
-}
-</style>
-
-
-<script id="rpl-mobile-operator-iframe-autosize-v1">
-(function(){
-  const frameIds = ["rplRoyalBetOperatorFrame"];
-  function fitFrame(frame){
-    if(!frame || frame.dataset.rplAutoSizeBound==="1") return;
-    frame.dataset.rplAutoSizeBound="1";
-    let resizeTimer=0;
-    const measure=()=>{
-      try{
-        const doc=frame.contentDocument;
-        if(!doc) return;
-        const root=doc.documentElement, body=doc.body;
-        if(!root || !body) return;
-        const height=Math.ceil(Math.max(
-          root.scrollHeight, root.offsetHeight,
-          body.scrollHeight, body.offsetHeight,
-          body.getBoundingClientRect().height
-        )) + 4;
-        if(height>0 && Math.abs(parseInt(frame.style.height||"0",10)-height)>2){
-          frame.style.height=height+"px";
-          frame.style.minHeight="0";
-        }
-      }catch(err){
-        console.warn("[RPL mobile iframe] Altezza automatica non disponibile:",err);
-      }
-    };
-    const schedule=()=>{
-      clearTimeout(resizeTimer);
-      resizeTimer=setTimeout(measure,80);
-    };
-    frame.addEventListener("load",()=>{
-      schedule();
-      [250,700,1400,2500].forEach(ms=>setTimeout(schedule,ms));
-      try{
-        const doc=frame.contentDocument;
-        if(doc && window.ResizeObserver){
-          const ro=new ResizeObserver(schedule);
-          ro.observe(doc.documentElement);
-          if(doc.body) ro.observe(doc.body);
-        }
-        if(doc && window.MutationObserver){
-          const mo=new MutationObserver(schedule);
-          mo.observe(doc.documentElement,{childList:true,subtree:true,attributes:true,characterData:true});
-        }
-      }catch(err){ console.warn("[RPL mobile iframe] Observer non disponibile:",err); }
-    });
-  }
-  function init(){
-    const voteFrame=document.querySelector('#operatorVoteConsoleSection iframe');
-    const betFrame=document.getElementById("rplRoyalBetOperatorFrame");
-    [voteFrame,betFrame].forEach(fitFrame);
-  }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init,{once:true});
-  else init();
-})();
-</script>
-
 </body></html>
