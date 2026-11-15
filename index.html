@@ -1660,7 +1660,7 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
 <button type="button" id="opRoyalBetTab" onclick="showOperatorSection('royalbet')">🎰 Console Royal Bet Lab</button>
 </div>
 </div>
-<div id="operatorRoyalBetSection" class="hidden"><div class="card" style="padding:0;overflow:hidden"><h2 style="padding:16px 16px 0">🎰 Console di supervisione Royal Bet Lab</h2><div class="muted" style="padding:0 16px 12px">Mercati, quote, puntate, portafogli e operazioni di supervisione. Le modifiche sono tracciate e i rimborsi passano dal sistema crediti.</div><iframe id="rplRoyalBetOperatorFrame" title="Console Royal Bet Lab operatore" src="./royal-bet-operator.html?v=10.0.5" loading="eager" referrerpolicy="same-origin" scrolling="no" style="display:block;width:100%;height:900px;min-height:78vh;border:0;background:#07121e;border-radius:0 0 12px 12px"></iframe></div></div>
+<div id="operatorRoyalBetSection" class="hidden"><div class="card" style="padding:0;overflow:hidden"><h2 style="padding:16px 16px 0">🎰 Console di supervisione Royal Bet Lab</h2><div class="muted" style="padding:0 16px 12px">Mercati, quote, puntate, portafogli e operazioni di supervisione. Le modifiche sono tracciate e i rimborsi passano dal sistema crediti.</div><iframe id="rplRoyalBetOperatorFrame" title="Console Royal Bet Lab operatore" src="./royal-bet-operator.html?v=9.1.80" loading="lazy" referrerpolicy="same-origin" style="display:block;width:100%;height:1250px;border:0;background:#07121e;border-radius:0 0 12px 12px"></iframe></div></div>
 <div id="operatorVotingSection" class="hidden">
 <div class="card">
 <h2>🗳️ Votazioni settimanali</h2>
@@ -1695,7 +1695,7 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
 <div class="card" style="padding:0;overflow:hidden">
 <h2 style="padding:16px 16px 0">📊 Console di controllo votazioni</h2>
 <div class="muted" style="padding:0 16px 12px">Controlla partecipazione, non votanti e stato dei dispositivi senza uscire dall’Area Riservata.</div>
-<iframe id="rplVoteConsoleFrame" title="Console di controllo votazioni RPL" src="./console-votazioni.html?v=10.0.5" loading="eager" referrerpolicy="same-origin" scrolling="no" style="display:block;width:100%;height:1050px;min-height:78vh;border:0;background:#07121e;border-radius:0 0 12px 12px"></iframe>
+<iframe title="Console di controllo votazioni RPL" src="/royal-padel-league/console-votazioni.html" loading="lazy" referrerpolicy="same-origin" style="display:block;width:100%;height:1150px;border:0;background:#07121e;border-radius:0 0 12px 12px"></iframe>
 </div>
 </div>
 <div id="operatorNotificationsSection" class="hidden">
@@ -2828,49 +2828,15 @@ async function resetSelectedPlayerPassword(){
 window.loadPlayerAccountResetList=loadPlayerAccountResetList;
 window.resetSelectedPlayerPassword=resetSelectedPlayerPassword;
 
-// Caricamento e dimensionamento affidabile delle console incorporate, anche su iPhone.
-const rplOperatorConsoleObservers = new WeakMap();
-function rplPrepareOperatorConsoleFrame(frameId){
-  const frame=$(frameId); if(!frame) return;
-  frame.loading="eager";
-  const resizeFrame=()=>{
-    try{
-      const doc=frame.contentDocument;
-      if(!doc || !doc.documentElement) return;
-      const measure=()=>{
-        const body=doc.body, root=doc.documentElement;
-        const height=Math.max(body?.scrollHeight||0,body?.offsetHeight||0,root.scrollHeight||0,root.offsetHeight||0);
-        if(height>0) frame.style.height=Math.max(height+8,Math.round(window.innerHeight*.78),850)+"px";
-      };
-      measure();
-      const previous=rplOperatorConsoleObservers.get(frame);
-      if(previous) previous.disconnect();
-      if(typeof ResizeObserver!=="undefined"){
-        const observer=new ResizeObserver(measure);
-        if(doc.body) observer.observe(doc.body);
-        if(doc.documentElement) observer.observe(doc.documentElement);
-        rplOperatorConsoleObservers.set(frame,observer);
-      }
-      doc.defaultView?.addEventListener("resize",measure);
-    }catch(e){ /* Se il browser limita l'accesso, resta disponibile lo scorrimento interno. */ }
-  };
-  if(!frame.dataset.rplResizeBound){
-    frame.addEventListener("load",resizeFrame);
-    frame.dataset.rplResizeBound="1";
-  }
-  // Se la pagina è già stata caricata mentre la sezione era nascosta, ricalcola ora.
-  requestAnimationFrame(()=>requestAnimationFrame(resizeFrame));
-}
-
 function showOperatorSection(which){
   const m=$("operatorMatchSection"), c=$("operatorCalendarSection"), v=$("operatorVotingSection"), vc=$("operatorVoteConsoleSection"), p=$("operatorConfirmSection"), n=$("operatorNotificationsSection"), a=$("operatorAccountsSection"); const rb=$("operatorRoyalBetSection");
   const mt=$("opMatchTab"), ct=$("opCalendarTab"), vt=$("opVotingTab"), vct=$("opVoteConsoleTab"), pt=$("opConfirmTab"), nt=$("opNotifyTab"), at=$("opAccountsTab");
   [m,c,v,vc,p,n,a,rb].forEach(x=>x?.classList.add("hidden"));
   [mt,ct,vt,vct,pt,nt,at,$("opRoyalBetTab")].forEach(x=>x?.classList.remove("primary"));
-  if(which==="royalbet"){rb?.classList.remove("hidden");$("opRoyalBetTab")?.classList.add("primary");rplPrepareOperatorConsoleFrame("rplRoyalBetOperatorFrame");window.rplSendOperatorBetSession?.();}
+  if(which==="royalbet"){rb?.classList.remove("hidden");$("opRoyalBetTab")?.classList.add("primary");window.rplSendOperatorBetSession?.();}
   else if(which==="calendar"){c?.classList.remove("hidden");ct?.classList.add("primary");fillCalendarPlayers();renderCalendarWeek();loadCalendarWeeks();}
   else if(which==="voting"){v?.classList.remove("hidden");vt?.classList.add("primary");setPollCreateDefaults();initPollOptionRows();loadOperatorVoting();}
-  else if(which==="voteconsole"){vc?.classList.remove("hidden");vct?.classList.add("primary");rplPrepareOperatorConsoleFrame("rplVoteConsoleFrame");}
+  else if(which==="voteconsole"){vc?.classList.remove("hidden");vct?.classList.add("primary");}
   else if(which==="confirm"){p?.classList.remove("hidden");pt?.classList.add("primary");loadOperatorPendingMatches();}
   else if(which==="notifications"){n?.classList.remove("hidden");nt?.classList.add("primary");window.rplLoadNotifyPlayers?.();window.rplLoadNotifyDeviceStatus?.();}
   else if(which==="accounts"){a?.classList.remove("hidden");at?.classList.add("primary");loadAccountImportTemplate();loadPlayerAccountResetList();}
@@ -5312,7 +5278,7 @@ function fmtDate(iso){const d=new Date(iso);return Number.isNaN(d.getTime())?'':
       box.innerHTML='💻 <strong>Desktop:</strong> consenti le notifiche quando richiesto dal browser.';
     }
   }
-  async function rplRegisterServiceWorker(version='10.0.3'){
+  async function rplRegisterServiceWorker(version='10.0.4'){
     if(!('serviceWorker' in navigator)) throw new Error('Questo browser non supporta il Service Worker.');
     return await navigator.serviceWorker.register('./sw.js?v='+version);
   }
