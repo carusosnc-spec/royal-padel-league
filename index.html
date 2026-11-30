@@ -1680,13 +1680,13 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
   </div>
   <div id="royalFipBetaStatus" class="muted" style="margin-bottom:12px">Caricamento classifica sperimentale…</div>
   <div class="muted" style="font-size:12px;margin-bottom:12px;padding:12px;border:1px solid rgba(214,179,75,.3);border-radius:10px;background:rgba(214,179,75,.06)">
-   Classifica sperimentale, retroattiva dall’inizio della stagione 2026/27. Sono conteggiati i migliori 10 risultati di ogni giocatore nelle partite confermate. Il punteggio di ogni partita dipende dal piazzamento individuale e dalla difficoltà media delle fasce dei quattro partecipanti. <b>Media fascia</b> indica la media dei valori fascia dei quattro giocatori nelle partite che rientrano nei migliori 10 risultati: è un indicatore della difficoltà media degli incontri conteggiati. Un valore più alto indica che il giocatore ha affrontato mediamente avversari di fascia più alta. Questa classifica è in <b>BETA</b> e non modifica le classifiche ufficiali RPL.
+   Classifica sperimentale <b>BETA</b> della stagione 2026/27. Contano i migliori 10 risultati nelle partite confermate. Il <b>coefficiente di difficoltà</b> misura il livello medio delle fasce dei quattro partecipanti: più è alto, più impegnativa è stata la partita. Non modifica le classifiche ufficiali RPL.
   </div>
   <div class="rpl-rotate-hint" aria-label="Ruota il telefono per vedere tutte le statistiche"><span aria-hidden="true">↻</span> Ruota il telefono per vedere tutte le statistiche</div>
   <div class="scroll rpl-ranking-scroll" style="margin-top:10px">
-   <table><thead><tr><th>#</th><th>Giocatore</th><th>Punti BETA</th><th>Risultati</th><th title="Media dei valori fascia dei quattro partecipanti nelle partite conteggiate nei migliori 10 risultati">Media fascia</th></tr></thead><tbody id="royalFipBetaRanking"></tbody></table>
+   <table><thead><tr><th>#</th><th>Giocatore</th><th>Punti BETA</th><th>Risultati</th><th title="Coefficiente medio di difficoltà delle partite conteggiate nei migliori 10 risultati">Coeff. difficoltà</th></tr></thead><tbody id="royalFipBetaRanking"></tbody></table>
   </div>
-  <div class="muted" style="font-size:11px;margin-top:10px">Punti base: 1° 10 • 2° 6 • 3° 4 • 4° 2. Coefficiente difficoltà: media fascia_value dei quattro partecipanti ÷ 3,5. In caso di parità, si dividono i punti delle posizioni occupate.</div>
+  <div class="muted" style="font-size:11px;margin-top:10px">Punti base: 1° 10 • 2° 6 • 3° 4 • 4° 2. Coefficiente di difficoltà = media dei valori fascia dei quattro partecipanti ÷ 3,5. In caso di parità, si dividono i punti delle posizioni occupate.</div>
  </div>
 </section>
 
@@ -6449,7 +6449,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
    return [...results.values()].map(x=>{
     const sorted=x.all.slice().sort((a,b)=>b.points-a.points);
     const best=sorted.slice(0,10),total=best.reduce((a,b)=>a+b.points,0);
-    return {player:x.player,total,count:best.length,played:x.all.length,avg:best.length?best.reduce((a,b)=>a+b.difficulty,0)/best.length:0};
+    return {player:x.player,total,count:best.length,played:x.all.length,avg:best.length?best.reduce((a,b)=>a+(b.difficulty/3.5),0)/best.length:0};
    }).sort((a,b)=>b.total-a.total||a.player.name.localeCompare(b.player.name,'it'));
   }
   const rows=buildRanking(matches);
@@ -6467,7 +6467,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
    const deltaClass=delta>0.0001?'up':delta< -0.0001?'down':'same';
    const logo=typeof logoFile==='function'?logoFile(r.player.name):'';
    const profileAction=Number.isFinite(Number(r.player.id))?`onclick="openRplPlayerProfile(${Number(r.player.id)});event.stopPropagation()"`:''; 
-   return `<tr><td class="rpl-fip-rank-cell"><b>${rank}</b>${rankHtml}</td><td class="rpl-fip-player-cell"><div class="rpl-fip-player-wrap"><img class="rpl-fip-player-logo" src="${esc(logo)}" alt="${esc(r.player.name)}" data-player-profile="${esc(r.player.id)}" ${profileAction}><div class="rpl-fip-player-label"><b>${esc(r.player.name)}</b>${r.player.nickname?`<div class="muted rpl-fip-player-nick">${esc(r.player.nickname)}</div>`:''}</div></div></td><td class="rpl-fip-points-cell"><b>${r.total.toFixed(2)}</b><div class="rpl-fip-points-move ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</div></td><td class="rpl-fip-results-cell">${r.count}${r.played>10?` <span class="muted">(${r.played} tot.)</span>`:''}</td><td class="rpl-fip-average-cell">${r.avg.toFixed(2)}</td></tr>`;
+   return `<tr><td class="rpl-fip-rank-cell"><b>${rank}</b>${rankHtml}</td><td class="rpl-fip-player-cell"><div class="rpl-fip-player-wrap"><img class="rpl-fip-player-logo" src="${esc(logo)}" alt="${esc(r.player.name)}" data-player-profile="${esc(r.player.id)}" ${profileAction}><div class="rpl-fip-player-label"><b>${esc(r.player.name)}</b>${r.player.nickname?`<div class="muted rpl-fip-player-nick">${esc(r.player.nickname)}</div>`:''}<div class="rpl-fip-mobile-points"><b>${r.total.toFixed(2)} pt</b><span class="rpl-fip-points-move ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</span></div></div></div></td><td class="rpl-fip-points-cell"><b>${r.total.toFixed(2)}</b><div class="rpl-fip-points-move ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</div></td><td class="rpl-fip-results-cell">${r.count}${r.played>10?` <span class="muted">(${r.played} tot.)</span>`:''}</td><td class="rpl-fip-average-cell">${r.avg.toFixed(2)}</td></tr>`;
   }).join('');
   status.textContent=`${matches.length} partite confermate analizzate • ${rows.length} giocatori classificati • migliori 10 risultati per giocatore. Variazioni rispetto a prima dell'ultima partita confermata.`;
  }
@@ -6484,6 +6484,37 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
  document.addEventListener('click',e=>{
   const t=e.target?.closest?.('button,a');
   if(t && t.id!=='rplRoyalFipBetaBtn' && t.closest('nav')) $('royalFipBetaPage')?.classList.add('hidden');
+ },true);
+})();
+</script>
+
+
+<style id="rpl-fip-mobile-final-polish">
+/* Keep all five ranking tabs visible on narrow phones, without horizontal overlap. */
+@media(max-width:600px){
+ #rplMainNav #rplRankingsSubmenu:not(.hidden){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;overflow:visible!important;flex-wrap:initial!important;justify-content:initial!important;width:100%!important;box-sizing:border-box!important}
+ #rplMainNav #rplRankingsSubmenu .rpl-submenu-btn{display:flex!important;align-items:center!important;justify-content:center!important;flex:initial!important;width:100%!important;min-width:0!important;min-height:42px!important;padding:6px 5px!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;font-size:clamp(9px,2.7vw,11px)!important;line-height:1.15!important}
+ #royalFipBetaPage .rpl-rotate-hint{display:none!important}
+ #royalFipBetaPage table{table-layout:fixed!important;width:100%!important}
+ #royalFipBetaPage th:nth-child(3),#royalFipBetaPage td:nth-child(3),#royalFipBetaPage th:nth-child(4),#royalFipBetaPage td:nth-child(4),#royalFipBetaPage th:nth-child(5),#royalFipBetaPage td:nth-child(5){display:none!important}
+ #royalFipBetaPage th:nth-child(1),#royalFipBetaPage td:nth-child(1){width:42px!important}
+ #royalFipBetaPage th:nth-child(2),#royalFipBetaPage td:nth-child(2){width:auto!important}
+ #royalFipBetaPage .rpl-fip-mobile-points{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px;font-size:12px;line-height:1.15;color:#f5d77b;white-space:normal}
+ #royalFipBetaPage .rpl-fip-mobile-points .rpl-fip-points-move{display:inline-block!important;margin:0!important;font-size:10px!important}
+ #royalFipBetaPage .rpl-fip-player-wrap{gap:7px!important}
+ #royalFipBetaPage .rpl-fip-player-label{min-width:0!important}
+ #royalFipBetaPage .rpl-fip-player-label b{font-size:13px!important;line-height:1.15!important}
+ #royalFipBetaPage .rpl-fip-player-nick{font-size:10px!important}
+}
+@media(min-width:601px){#royalFipBetaPage .rpl-fip-mobile-points{display:none!important}}
+</style>
+<script id="rpl-ranking-submenu-active-state-fix">
+(function(){
+ const ids=['rplRankGeneralBtn','rplRankPartialBtn','rplRankBonusBtn','rplRankBetaBtn','rplRoyalFipBetaBtn'];
+ document.addEventListener('click',function(e){
+  const b=e.target&&e.target.closest?e.target.closest('#rplRankingsSubmenu .rpl-submenu-btn'):null;
+  if(!b)return;
+  ids.forEach(id=>document.getElementById(id)?.classList.toggle('primary',id===b.id));
  },true);
 })();
 </script>
