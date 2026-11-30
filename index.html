@@ -1359,6 +1359,7 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
     <button type="button" id="rplRankPartialBtn" class="rpl-submenu-btn">📊 Classifica parziale</button>
     <button type="button" id="rplRankBonusBtn" class="rpl-submenu-btn">🏅 Classifica bonus</button>
     <button type="button" id="rplRankBetaBtn" class="rpl-submenu-btn">🧪 Classifica Beta Test</button>
+    <button type="button" id="rplRoyalFipBetaBtn" class="rpl-submenu-btn">👑 Royal FIP Ranking — BETA</button>
   </div>
   <div id="rplCalendarSubmenu" class="rpl-submenu-v900 hidden">
     <button type="button" id="rplCalendarMainBtn" class="rpl-submenu-btn primary">📅 Calendario</button>
@@ -1618,6 +1619,25 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
       <tbody id="betaRanking"></tbody>
     </table></div>
   </div>
+</section>
+
+
+<section id="royalFipBetaPage" class="hidden">
+ <div class="card">
+  <div style="text-align:center;margin-bottom:14px">
+   <div style="display:inline-block;padding:10px 24px;border:1px solid #d6b34b;border-radius:14px;background:linear-gradient(180deg,rgba(214,179,75,.16),rgba(0,0,0,.12));color:#f5d77b;font-size:23px;font-weight:900;letter-spacing:.05em">👑 ROYAL FIP RANKING</div>
+   <div style="font-size:12px;color:#f5d77b;font-weight:900;letter-spacing:.2em;margin-top:8px">BETA • STAGIONE 2026/27</div>
+  </div>
+  <div id="royalFipBetaStatus" class="muted" style="margin-bottom:12px">Caricamento classifica sperimentale…</div>
+  <div class="muted" style="font-size:12px;margin-bottom:12px;padding:12px;border:1px solid rgba(214,179,75,.3);border-radius:10px;background:rgba(214,179,75,.06)">
+   Classifica sperimentale, retroattiva dall’inizio della stagione 2026/27. Sono conteggiati i migliori 10 risultati di ogni giocatore nelle partite confermate. Il punteggio di ogni partita dipende dal piazzamento individuale e dalla difficoltà media delle fasce dei quattro partecipanti. Questa classifica è in <b>BETA</b> e non modifica le classifiche ufficiali RPL.
+  </div>
+  <div class="rpl-rotate-hint" aria-label="Ruota il telefono per vedere tutte le statistiche"><span aria-hidden="true">↻</span> Ruota il telefono per vedere tutte le statistiche</div>
+  <div class="scroll rpl-ranking-scroll" style="margin-top:10px">
+   <table><thead><tr><th>#</th><th>Giocatore</th><th>Punti BETA</th><th>Risultati</th><th>Media fascia</th></tr></thead><tbody id="royalFipBetaRanking"></tbody></table>
+  </div>
+  <div class="muted" style="font-size:11px;margin-top:10px">Punti base: 1° 10 • 2° 6 • 3° 4 • 4° 2. Coefficiente difficoltà: media fascia_value dei quattro partecipanti ÷ 3,5. In caso di parità, si dividono i punti delle posizioni occupate.</div>
+ </div>
 </section>
 
 <section id="bonusPage" class="hidden">
@@ -6314,6 +6334,93 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))close();});
 })();
 </script>
+
+<script id="royal-fip-ranking-beta-v1">
+(function(){
+ const $=id=>document.getElementById(id);
+ const SEASON_START='2026-09-15';
+ const BASE=[10,6,4,2];
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function calculate(){
+  const status=$('royalFipBetaStatus'), body=$('royalFipBetaRanking');
+  if(!window.sb){status.textContent='Connessione al database non disponibile.';return;}
+  status.textContent='Lettura delle partite confermate e calcolo dei risultati…'; body.innerHTML='';
+  const [mr,pr]=await Promise.all([
+   sb.from('matches').select('id,played_at,approval_status,is_confirmed').gte('played_at',SEASON_START).order('played_at',{ascending:true}),
+   sb.from('players').select('id,name,nickname,is_guest,active')
+  ]);
+  if(mr.error)throw mr.error;if(pr.error)throw pr.error;
+  const matches=(mr.data||[]).filter(m=>m.is_confirmed===true||m.approval_status==='confirmed');
+  const playerMap=new Map((pr.data||[]).map(p=>[String(p.id),p]));
+  if(!matches.length){status.textContent='Nessuna partita confermata trovata dall’inizio della stagione.';return;}
+  const ids=matches.map(m=>m.id);
+  const [mpr,sr,ar]=await Promise.all([
+   sb.from('match_players').select('match_id,player_id,fascia_value').in('match_id',ids),
+   sb.from('sets').select('match_id,pair_a_player_1,pair_a_player_2,pair_b_player_1,pair_b_player_2,games_a,games_b').in('match_id',ids),
+   sb.from('match_awards').select('match_id,player_id,award_type').in('match_id',ids)
+  ]);
+  if(mpr.error)throw mpr.error;if(sr.error)throw sr.error;if(ar.error)throw ar.error;
+  const mpByMatch=new Map();
+  (mpr.data||[]).forEach(x=>{const k=String(x.match_id);if(!mpByMatch.has(k))mpByMatch.set(k,[]);mpByMatch.get(k).push(x);});
+  const setsByMatch=new Map();
+  (sr.data||[]).forEach(x=>{const k=String(x.match_id);if(!setsByMatch.has(k))setsByMatch.set(k,[]);setsByMatch.get(k).push(x);});
+  const awardByPlayer=new Map();
+  (ar.data||[]).forEach(x=>{const k=String(x.player_id);if(!awardByPlayer.has(k))awardByPlayer.set(k,[]);awardByPlayer.get(k).push(x);});
+  const results=new Map();
+  matches.forEach(m=>{
+   const key=String(m.id), participants=mpByMatch.get(key)||[];
+   if(participants.length!==4)return;
+   const vals=participants.map(x=>Number(x.fascia_value)).filter(Number.isFinite);
+   if(vals.length!==4)return;
+   const difficulty=vals.reduce((a,b)=>a+b,0)/4, coefficient=difficulty/3.5;
+   const st=(setsByMatch.get(key)||[]), scores=new Map();
+   participants.forEach(p=>scores.set(String(p.player_id),{id:String(p.player_id),sets:0,games:0}));
+   st.forEach(s=>{
+    const A=[String(s.pair_a_player_1),String(s.pair_a_player_2)],B=[String(s.pair_b_player_1),String(s.pair_b_player_2)];
+    const ga=Number(s.games_a)||0,gb=Number(s.games_b)||0;
+    A.forEach(id=>{const q=scores.get(id);if(q){q.games+=ga;if(ga>gb)q.sets++;}});
+    B.forEach(id=>{const q=scores.get(id);if(q){q.games+=gb;if(gb>ga)q.sets++;}});
+   });
+   const ranked=[...scores.values()].sort((a,b)=>b.sets-a.sets||b.games-a.games);
+   let i=0;
+   while(i<ranked.length){
+    let j=i+1;while(j<ranked.length&&ranked[j].sets===ranked[i].sets&&ranked[j].games===ranked[i].games)j++;
+    const avgBase=BASE.slice(i,j).reduce((a,b)=>a+b,0)/(j-i);
+    const points=avgBase*coefficient;
+    ranked.slice(i,j).forEach(q=>{
+     const player=playerMap.get(q.id);
+     if(!player||player.is_guest===true)return;
+     if(!results.has(q.id))results.set(q.id,{player,all:[]});
+     results.get(q.id).all.push({points,difficulty,date:m.played_at});
+    });
+    i=j;
+   }
+  });
+  const rows=[...results.values()].map(x=>{
+   const sorted=x.all.slice().sort((a,b)=>b.points-a.points);
+   const best=sorted.slice(0,10), total=best.reduce((a,b)=>a+b.points,0);
+   return {player:x.player,total,count:best.length,played:x.all.length,avg:best.length?best.reduce((a,b)=>a+b.difficulty,0)/best.length:0};
+  }).sort((a,b)=>b.total-a.total||a.player.name.localeCompare(b.player.name,'it'));
+  body.innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.player.name)}</b>${r.player.nickname?`<div class="muted" style="font-size:11px">${esc(r.player.nickname)}</div>`:''}</td><td><b>${r.total.toFixed(2)}</b></td><td>${r.count}${r.played>10?` <span class="muted">(${r.played} tot.)</span>`:''}</td><td>${r.avg.toFixed(2)}</td></tr>`).join('');
+  status.textContent=`${matches.length} partite confermate analizzate • ${rows.length} giocatori classificati • migliori 10 risultati per giocatore.`;
+ }
+ function open(){
+  ['publicPage','partialPage','bonusPage','adminPage','publicCalendarPage','playerAreaPage','betaRankingPage','historyView'].forEach(id=>$(id)?.classList.add('hidden'));
+  $('royalFipBetaPage')?.classList.remove('hidden');
+  document.querySelectorAll('.rpl-submenu-btn').forEach(b=>b.classList.remove('primary'));
+  $('rplRoyalFipBetaBtn')?.classList.add('primary');
+  $('rplRankingsSubmenu')?.classList.remove('hidden');
+  window.scrollTo(0,0);
+  calculate().catch(e=>{$('royalFipBetaStatus').textContent='Errore nel calcolo: '+(e?.message||e);console.error('Royal FIP BETA',e);});
+ }
+ $('rplRoyalFipBetaBtn')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();open();},true);
+ document.addEventListener('click',e=>{
+  const t=e.target?.closest?.('button,a');
+  if(t && t.id!=='rplRoyalFipBetaBtn' && t.closest('nav')) $('royalFipBetaPage')?.classList.add('hidden');
+ },true);
+})();
+</script>
+
 </body></html>
 <script id="rpl-beta-ranking-controller-v1">
 (function(){
