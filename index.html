@@ -1680,13 +1680,13 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
   </div>
   <div id="royalFipBetaStatus" class="muted" style="margin-bottom:12px">Caricamento classifica sperimentale…</div>
   <div class="muted" style="font-size:12px;margin-bottom:12px;padding:12px;border:1px solid rgba(214,179,75,.3);border-radius:10px;background:rgba(214,179,75,.06)">
-   Classifica sperimentale <b>BETA</b> della stagione 2026/27. Contano i migliori 10 risultati nelle partite confermate. Il <b>coefficiente di difficoltà</b> misura il livello medio delle fasce dei quattro partecipanti: più è alto, più impegnativa è stata la partita. Non modifica le classifiche ufficiali RPL.
+   Classifica sperimentale <b>BETA</b> della stagione 2026/27. Contano i migliori 10 risultati nelle partite confermate. Il <b>coefficiente di difficoltà</b> mostra la media delle fasce dei quattro partecipanti (da 2 a 5): più è alto, più impegnativa è stata la partita. Il calcolo dei punti mantiene il moltiplicatore originale. Non modifica le classifiche ufficiali RPL.
   </div>
   <div class="rpl-rotate-hint" aria-label="Ruota il telefono per vedere tutte le statistiche"><span aria-hidden="true">↻</span> Ruota il telefono per vedere tutte le statistiche</div>
   <div class="scroll rpl-ranking-scroll" style="margin-top:10px">
    <table><thead><tr><th>#</th><th>Giocatore</th><th>Punti BETA</th><th>Risultati</th><th title="Coefficiente medio di difficoltà delle partite conteggiate nei migliori 10 risultati">Coeff. difficoltà</th></tr></thead><tbody id="royalFipBetaRanking"></tbody></table>
   </div>
-  <div class="muted" style="font-size:11px;margin-top:10px">Punti base: 1° 10 • 2° 6 • 3° 4 • 4° 2. Coefficiente di difficoltà = media dei valori fascia dei quattro partecipanti ÷ 3,5. In caso di parità, si dividono i punti delle posizioni occupate.</div>
+  <div class="muted" style="font-size:11px;margin-top:10px">Punti base: 1° 10 • 2° 6 • 3° 4 • 4° 2. Coefficiente di difficoltà visualizzato = media dei valori fascia dei quattro partecipanti (scala 2–5). Per i punti resta invariato il moltiplicatore originale: media fascia ÷ 3,5. In caso di parità, si dividono i punti delle posizioni occupate.</div>
  </div>
 </section>
 
@@ -6152,25 +6152,9 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
 })();
 </script>
 
-<script id="rpl-auto-update-v9137">
-(function(){
-  if(!('serviceWorker' in navigator))return;
-  async function checkForUpdate(){
-    try{
-      const reg=await navigator.serviceWorker.register('./sw.js?v=10',{updateViaCache:'none'});
-      await reg.update();
-      // Attiva il nuovo Service Worker senza ricaricare la pagina aperta:
-      // la sezione corrente e i dati inseriti dall'operatore restano intatti.
-      if(reg.waiting&&navigator.serviceWorker.controller){
-        try{reg.waiting.postMessage({type:'SKIP_WAITING'});}catch(e){}
-      }
-    }catch(e){console.debug('RPL update check non riuscito',e);}
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',checkForUpdate,{once:true});else checkForUpdate();
-  // Controlla gli aggiornamenti all'apertura e al ritorno in primo piano,
-  // senza forzare reload o cambiare la sezione visualizzata.
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForUpdate();});
-})();
+<script id="rpl-auto-update-v9138">
+/* Aggiornamento una tantum gestito dal Service Worker rpl-v37.
+   Dopo questa migrazione non vengono eseguiti controlli periodici. */
 </script>
 
 <script id="rpl-9-1-51-regolamento-zoom-js">
@@ -6449,7 +6433,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
    return [...results.values()].map(x=>{
     const sorted=x.all.slice().sort((a,b)=>b.points-a.points);
     const best=sorted.slice(0,10),total=best.reduce((a,b)=>a+b.points,0);
-    return {player:x.player,total,count:best.length,played:x.all.length,avg:best.length?best.reduce((a,b)=>a+(b.difficulty/3.5),0)/best.length:0};
+    return {player:x.player,total,count:best.length,played:x.all.length,avg:best.length?best.reduce((a,b)=>a+b.difficulty,0)/best.length:0};
    }).sort((a,b)=>b.total-a.total||a.player.name.localeCompare(b.player.name,'it'));
   }
   const rows=buildRanking(matches);
@@ -6467,7 +6451,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
    const deltaClass=delta>0.0001?'up':delta< -0.0001?'down':'same';
    const logo=typeof logoFile==='function'?logoFile(r.player.name):'';
    const profileAction=Number.isFinite(Number(r.player.id))?`onclick="openRplPlayerProfile(${Number(r.player.id)});event.stopPropagation()"`:''; 
-   return `<tr><td class="rpl-fip-rank-cell"><b>${rank}</b>${rankHtml}</td><td class="rpl-fip-player-cell"><div class="rpl-fip-player-wrap"><img class="rpl-fip-player-logo" src="${esc(logo)}" alt="${esc(r.player.name)}" data-player-profile="${esc(r.player.id)}" ${profileAction}><div class="rpl-fip-player-label"><b>${esc(r.player.name)}</b>${r.player.nickname?`<div class="muted rpl-fip-player-nick">${esc(r.player.nickname)}</div>`:''}<div class="rpl-fip-mobile-points"><b>${r.total.toFixed(2)} pt</b><span class="rpl-fip-points-move ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</span></div></div></div></td><td class="rpl-fip-points-cell"><b>${r.total.toFixed(2)}</b><div class="rpl-fip-points-move ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</div></td><td class="rpl-fip-results-cell">${r.count}${r.played>10?` <span class="muted">(${r.played} tot.)</span>`:''}</td><td class="rpl-fip-average-cell">${r.avg.toFixed(2)}</td></tr>`;
+   return `<tr><td class="rpl-fip-rank-cell"><b>${rank}</b>${rankHtml}</td><td class="rpl-fip-player-cell"><div class="rpl-fip-player-wrap"><img class="rpl-fip-player-logo" src="${esc(logo)}" alt="${esc(r.player.name)}" data-player-profile="${esc(r.player.id)}" ${profileAction}><div class="rpl-fip-player-label"><div class="rpl-fip-name-score"><b>${esc(r.player.name)}</b><span class="rpl-fip-inline-points">${r.total.toFixed(2)} pt</span><span class="rpl-fip-points-move rpl-fip-inline-delta ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</span></div>${r.player.nickname?`<div class="muted rpl-fip-player-nick">${esc(r.player.nickname)}</div>`:''}</div></div></td><td class="rpl-fip-points-cell"><b>${r.total.toFixed(2)}</b><div class="rpl-fip-points-move ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</div></td><td class="rpl-fip-results-cell">${r.count}${r.played>10?` <span class="muted">(${r.played} tot.)</span>`:''}</td><td class="rpl-fip-average-cell">${r.avg.toFixed(2)}</td></tr>`;
   }).join('');
   status.textContent=`${matches.length} partite confermate analizzate • ${rows.length} giocatori classificati • migliori 10 risultati per giocatore. Variazioni rispetto a prima dell'ultima partita confermata.`;
  }
@@ -6502,8 +6486,12 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
  #royalFipBetaPage .rpl-fip-mobile-points{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px;font-size:12px;line-height:1.15;color:#f5d77b;white-space:normal}
  #royalFipBetaPage .rpl-fip-mobile-points .rpl-fip-points-move{display:inline-block!important;margin:0!important;font-size:10px!important}
  #royalFipBetaPage .rpl-fip-player-wrap{gap:7px!important}
- #royalFipBetaPage .rpl-fip-player-label{min-width:0!important}
- #royalFipBetaPage .rpl-fip-player-label b{font-size:13px!important;line-height:1.15!important}
+ #royalFipBetaPage .rpl-fip-player-label{min-width:0!important;flex:1!important}
+ #royalFipBetaPage .rpl-fip-name-score{display:flex!important;align-items:baseline!important;gap:7px!important;min-width:0!important;flex-wrap:wrap!important}
+ #royalFipBetaPage .rpl-fip-name-score>b{font-size:13px!important;line-height:1.15!important;flex:0 1 auto!important}
+ #royalFipBetaPage .rpl-fip-inline-points{font-size:12px!important;font-weight:900!important;color:#f5d77b!important;white-space:nowrap!important}
+ #royalFipBetaPage .rpl-fip-inline-delta{font-size:10px!important;white-space:nowrap!important;margin:0!important}
+ #royalFipBetaPage .rpl-fip-mobile-points{display:none!important}
  #royalFipBetaPage .rpl-fip-player-nick{font-size:10px!important}
 }
 @media(min-width:601px){#royalFipBetaPage .rpl-fip-mobile-points{display:none!important}}
