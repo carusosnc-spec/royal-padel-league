@@ -1019,7 +1019,7 @@ html,body{overflow-x:hidden!important;}
 .rpl-chat-bubble.mine{align-self:flex-end;background:rgba(231,185,78,.12);border-color:rgba(231,185,78,.28)}
 .rpl-chat-author{font-size:10px;font-weight:900;color:#ffd86a;margin-bottom:4px}.rpl-chat-body{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}.rpl-chat-time{font-size:9px;color:#9da8b4;margin-top:5px;text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:5px}.rpl-chat-receipt{font-size:12px;font-weight:900;letter-spacing:-2px;color:#aebac1;white-space:nowrap}.rpl-chat-receipt.read{color:#53bdeb;letter-spacing:-2px}
 .rpl-chat-report{font-size:10px;padding:4px 7px;margin-top:6px;background:transparent;border-color:rgba(255,255,255,.16);color:#c8d1da}
-.rpl-chat-message-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:5px}.rpl-chat-forward{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;border:1px solid rgba(255,216,106,.25);border-radius:7px;background:rgba(255,216,106,.06);color:#ffd86a;font-size:14px;line-height:1;cursor:pointer}.rpl-chat-forward:hover{background:rgba(255,216,106,.16)}.rpl-chat-forward:focus-visible{outline:2px solid #ffd86a;outline-offset:2px}
+.rpl-chat-message-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:5px}.rpl-chat-forward{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;border:1px solid rgba(255,216,106,.25);border-radius:7px;background:rgba(255,216,106,.06);color:#ffd86a;font-size:14px;line-height:1;cursor:pointer}.rpl-chat-forward:hover{background:rgba(255,216,106,.16)}.rpl-chat-forward:focus-visible{outline:2px solid #ffd86a;outline-offset:2px}.rpl-chat-reply{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;border:1px solid rgba(120,190,255,.28);border-radius:7px;background:rgba(120,190,255,.07);color:#9ed3ff;font-size:14px;line-height:1;cursor:pointer}.rpl-chat-reply:hover{background:rgba(120,190,255,.16)}.rpl-chat-reply:focus-visible{outline:2px solid #9ed3ff;outline-offset:2px}.rpl-chat-quoted{margin:0 0 7px;padding:7px 9px;border-left:3px solid #9ed3ff;border-radius:5px;background:rgba(120,190,255,.09);font-size:11px;color:#c5d9e8}.rpl-chat-quoted strong{display:block;color:#9ed3ff;margin-bottom:3px}.rpl-chat-reply-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid rgba(120,190,255,.22);background:rgba(120,190,255,.07);color:#d8e8f4;font-size:12px}.rpl-chat-reply-preview[hidden]{display:none!important}.rpl-chat-reply-preview strong{display:block;color:#9ed3ff;margin-bottom:2px}.rpl-chat-reply-preview span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.rpl-chat-reply-preview button{border:0;background:transparent;color:#cbd8e2;font-size:18px;cursor:pointer;padding:2px 6px}
 .rpl-forward-backdrop[hidden]{display:none!important}.rpl-forward-backdrop{position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}.rpl-forward-panel{width:min(100%,420px);background:#0b1c2b;border:1px solid rgba(255,216,106,.45);border-radius:16px;padding:18px;box-shadow:0 18px 55px rgba(0,0,0,.55)}.rpl-forward-panel h3{margin:0 0 8px;color:#ffd86a}.rpl-forward-panel p{font-size:12px;color:#c4d0dc}.rpl-forward-panel select{width:100%;padding:11px;background:#071522;color:#fff;border:1px solid #34495c;border-radius:9px}.rpl-forward-buttons{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.rpl-forward-buttons button{min-height:38px;padding:8px 12px}
 .rpl-chat-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:10px;border-top:1px solid rgba(255,255,255,.08);align-items:end}
 .rpl-chat-compose textarea{resize:vertical;min-height:44px;max-height:140px;font-size:14px}.rpl-chat-compose button{min-height:44px}
@@ -1427,7 +1427,7 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
             <div id="rplChatThreadTitle" class="rpl-chat-thread-title">Scegli una conversazione</div>
             <div id="rplChatParticipants" class="rpl-chat-participants" hidden></div>
             <div id="rplChatMessages" class="rpl-chat-messages"><div class="rpl-chat-empty">I tuoi messaggi appariranno qui.</div></div>
-            <div class="rpl-chat-media-tools"><label for="rplChatMediaInput" title="Invia foto o video" aria-label="Invia foto o video">📷</label><input id="rplChatMediaInput" type="file" accept="image/*,video/*" hidden><button type="button" id="rplChatVoiceBtn" title="Registra un messaggio vocale" aria-label="Registra un messaggio vocale">🎙️</button><span id="rplChatMediaStatus" class="muted" style="font-size:11px;align-self:center"></span></div><form id="rplChatSendForm" class="rpl-chat-compose"><textarea id="rplChatBody" rows="2" maxlength="4000" placeholder="Scrivi un messaggio…"></textarea><button type="submit" class="primary">INVIA</button></form>
+            <div id="rplChatReplyPreview" class="rpl-chat-reply-preview" hidden><div style="min-width:0;flex:1"><strong id="rplChatReplyName">Risposta a</strong><span id="rplChatReplyText"></span></div><button type="button" id="rplChatReplyCancel" aria-label="Annulla risposta" title="Annulla risposta">×</button></div><div class="rpl-chat-media-tools"><label for="rplChatMediaInput" title="Invia foto o video" aria-label="Invia foto o video">📷</label><input id="rplChatMediaInput" type="file" accept="image/*,video/*" hidden><button type="button" id="rplChatVoiceBtn" title="Registra un messaggio vocale" aria-label="Registra un messaggio vocale">🎙️</button><span id="rplChatMediaStatus" class="muted" style="font-size:11px;align-self:center"></span></div><form id="rplChatSendForm" class="rpl-chat-compose"><textarea id="rplChatBody" rows="2" maxlength="4000" placeholder="Scrivi un messaggio…"></textarea><button type="submit" class="primary">INVIA</button></form>
           </div>
         </div>
         <div class="rpl-chat-footnote">Usa “Segnala” per segnalare un messaggio inappropriato. Evita di condividere dati personali o password.</div>
@@ -5753,6 +5753,8 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
       else{participants.hidden=true;participants.textContent='';}
     }
     if(render)renderRooms();
+    chatForceScrollBottom=true;
+    cancelReply();
     q('rplChatMessages').innerHTML='<div class="rpl-chat-empty">Caricamento messaggi…</div>';
     // Aggiorna le ricevute solo quando si entra nella chat. Gli eventi realtime delle
     // ricevute non devono richiamare openRoom, altrimenti si crea un ciclo di ricariche.
@@ -5778,8 +5780,13 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
         .subscribe();
     }
   }
+  let chatForceScrollBottom=true;
+  const rplReplyPrefix='[[RPL_REPLY_V1]]';
   async function renderMessages(messages){
     const host=q('rplChatMessages');if(!host)return;
+    const previousScrollTop=host.scrollTop;
+    const wasNearBottom=(host.scrollHeight-host.scrollTop-host.clientHeight)<90;
+    const shouldScrollToBottom=chatForceScrollBottom||wasNearBottom;
     const ids=[...new Set(messages.map(m=>m.sender_player_id))];
     let people=[];
     if(ids.length){const {data}=await sb().from('players').select('id,name,nickname').in('id',ids);people=data||[];}
@@ -5802,7 +5809,18 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
     const rendered=[];
     for(const m of messages){
       const mine=String(m.sender_player_id)===String(currentPlayerId);
-      const body=m.deleted_at?'[Messaggio rimosso]':m.body;
+      let body=m.deleted_at?'[Messaggio rimosso]':(m.body||'');
+      let replyQuote='';
+      if(!m.deleted_at&&body.startsWith(rplReplyPrefix)){
+        const lineEnd=body.indexOf('\n');
+        if(lineEnd>rplReplyPrefix.length){
+          try{
+            const quote=JSON.parse(body.slice(rplReplyPrefix.length,lineEnd));
+            replyQuote=`<div class="rpl-chat-quoted"><strong>${esc(quote.name||'Messaggio')}</strong>${esc(quote.text||'')}</div>`;
+            body=body.slice(lineEnd+1);
+          }catch(_){}
+        }
+      }
       let media='';
       if(!m.deleted_at&&m.media_path){
         const {data:signed,error:signedError}=await sb().storage.from('rpl-chat-media').createSignedUrl(m.media_path,3600);
@@ -5829,14 +5847,38 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
       const isRead=mine&&recipientIds.length>0&&recipientIds.every(readByRecipient);
       const isDelivered=mine&&recipientIds.length>0&&recipientIds.every(deliveredByRecipient);
       const receipt=mine?`<span class="rpl-chat-receipt ${isRead?'read':isDelivered?'delivered':''}" title="${isRead?'Letto':isDelivered?'Consegnato':'Inviato'}" aria-label="${isRead?'Letto':isDelivered?'Consegnato':'Inviato'}">${isDelivered||isRead?'✓✓':'✓'}</span>`:'';
-      rendered.push(`<article class="rpl-chat-bubble ${mine?'mine':''}"><div class="rpl-chat-author">${esc(mine?'Tu':(names.get(String(m.sender_player_id))||'Giocatore'))}</div>${body?`<div class="rpl-chat-body">${esc(body)}</div>`:''}${media}<div class="rpl-chat-time"><span>${esc(dateLabel(m.created_at))}</span>${receipt}</div>${!m.deleted_at?`<div class="rpl-chat-message-actions"><button type="button" class="rpl-chat-forward" data-forward="${esc(m.id)}" title="Inoltra messaggio" aria-label="Inoltra messaggio">↪</button>${!mine?`<button type="button" class="rpl-chat-report" data-report="${esc(m.id)}">⚑ Segnala</button>`:''}</div>`:''}</article>`);
+      const senderLabel=mine?'Tu':(names.get(String(m.sender_player_id))||'Giocatore');
+      rendered.push(`<article class="rpl-chat-bubble ${mine?'mine':''}"><div class="rpl-chat-author">${esc(senderLabel)}</div>${replyQuote}${body?`<div class="rpl-chat-body">${esc(body)}</div>`:''}${media}<div class="rpl-chat-time"><span>${esc(dateLabel(m.created_at))}</span>${receipt}</div>${!m.deleted_at?`<div class="rpl-chat-message-actions"><button type="button" class="rpl-chat-reply" data-reply="${esc(m.id)}" data-reply-name="${esc(senderLabel)}" title="Rispondi" aria-label="Rispondi al messaggio">↩</button><button type="button" class="rpl-chat-forward" data-forward="${esc(m.id)}" title="Inoltra messaggio" aria-label="Inoltra messaggio">↪</button>${!mine?`<button type="button" class="rpl-chat-report" data-report="${esc(m.id)}">⚑ Segnala</button>`:''}</div>`:''}</article>`);
     }
     host.innerHTML=messages.length?rendered.join(''):'<div class="rpl-chat-empty">Ancora nessun messaggio. Rompi il ghiaccio! 🎾</div>';
-    host.scrollTop=host.scrollHeight;
+    if(shouldScrollToBottom)host.scrollTop=host.scrollHeight;
+    else host.scrollTop=previousScrollTop;
+    chatForceScrollBottom=false;
   }
   let forwardingMessageId=null;
+  let replyingToMessageId=null;
+  function openReply(id,name){
+    const msg=currentMessages.find(m=>String(m.id)===String(id));if(!msg||msg.deleted_at)return;
+    replyingToMessageId=String(id);
+    const preview=q('rplChatReplyPreview'),nameEl=q('rplChatReplyName'),textEl=q('rplChatReplyText');
+    let excerpt=String(msg.body||'').trim();
+    if(excerpt.startsWith(rplReplyPrefix)){const end=excerpt.indexOf('\n');if(end>0){try{const old=JSON.parse(excerpt.slice(rplReplyPrefix.length,end));excerpt=old.text+' — '+excerpt.slice(end+1);}catch(_){}}}
+    if(msg.media_path&&!excerpt)excerpt=String(msg.media_type||'').startsWith('audio/')?'Messaggio vocale':String(msg.media_type||'').startsWith('video/')?'Video':'Foto o allegato';
+    if(excerpt.length>220)excerpt=excerpt.slice(0,217)+'…';
+    if(nameEl)nameEl.textContent='Risposta a '+(name||'messaggio');
+    if(textEl)textEl.textContent=excerpt||'Messaggio';
+    if(preview)preview.hidden=false;
+    q('rplChatBody')?.focus();
+  }
+  function cancelReply(){
+    replyingToMessageId=null;
+    const preview=q('rplChatReplyPreview');if(preview)preview.hidden=true;
+    const nameEl=q('rplChatReplyName'),textEl=q('rplChatReplyText');if(nameEl)nameEl.textContent='Risposta a';if(textEl)textEl.textContent='';
+  }
   // Delegazione eventi: garantisce che le icone restino cliccabili anche dopo gli aggiornamenti realtime.
   q('rplChatMessages')?.addEventListener('click',e=>{
+    const reply=e.target?.closest?.('[data-reply]');
+    if(reply){e.preventDefault();e.stopPropagation();openReply(reply.dataset.reply,reply.dataset.replyName);return;}
     const forward=e.target?.closest?.('[data-forward]');
     if(forward){e.preventDefault();e.stopPropagation();openForwardDialog(forward.dataset.forward);return;}
     const report=e.target?.closest?.('[data-report]');
@@ -5897,14 +5939,27 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
   }
   async function sendMessage(e){
     e.preventDefault();if(busy)return;
-    const body=q('rplChatBody')?.value.trim();
-    if(!body){status('Scrivi un messaggio oppure scegli una foto/video o registra un vocale.','err');return;}
+    const typedBody=q('rplChatBody')?.value.trim();
+    if(!typedBody){status('Scrivi un messaggio oppure scegli una foto/video o registra un vocale.','err');return;}
     if(!selectedRoomId){status('Scegli una conversazione prima di inviare.','err');return;}
+    let body=typedBody;
+    if(replyingToMessageId){
+      const original=currentMessages.find(m=>String(m.id)===String(replyingToMessageId));
+      if(original&&!original.deleted_at){
+        let quoted=String(original.body||'').trim();
+        if(quoted.startsWith(rplReplyPrefix)){const end=quoted.indexOf('\\n');if(end>0){try{const old=JSON.parse(quoted.slice(rplReplyPrefix.length,end));quoted=(old.text+' — '+quoted.slice(end+1)).trim();}catch(_){}}}
+        if(original.media_path&&!quoted)quoted=String(original.media_type||'').startsWith('audio/')?'Messaggio vocale':String(original.media_type||'').startsWith('video/')?'Video':'Foto o allegato';
+        if(quoted.length>220)quoted=quoted.slice(0,217)+'…';
+        const sender=String(original.sender_player_id)===String(currentPlayerId)?'Tu':(q('rplChatReplyName')?.textContent.replace(/^Risposta a /,'')||'Giocatore');
+        body=rplReplyPrefix+JSON.stringify({name:sender,text:quoted||'Messaggio'})+'\\n'+typedBody;
+      }
+    }
+    if(body.length>4000){status('La risposta è troppo lunga. Riduci il testo e riprova.','err');return;}
     busy=true;const btn=q('rplChatSendForm')?.querySelector('button');if(btn)btn.disabled=true;
     const {error}=await sb().from('rpl_messages').insert({conversation_id:selectedRoomId,sender_player_id:currentPlayerId,body});
     busy=false;if(btn)btn.disabled=false;
     if(error){status('Messaggio non inviato. Potresti non essere autorizzato a scrivere in questa chat.','err');console.error('RPL send message',error);return;}
-    q('rplChatBody').value='';await openRoom(selectedRoomId,false);
+    q('rplChatBody').value='';cancelReply();await openRoom(selectedRoomId,false);
   }
   async function uploadChatMedia(file,kind='media',duration=null){
     if(busy)return;
@@ -6020,6 +6075,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
   q('rplForwardConfirm')?.addEventListener('click',forwardMessage);
   q('rplForwardBackdrop')?.addEventListener('click',e=>{if(e.target===q('rplForwardBackdrop'))closeForwardDialog();});
   q('rplChatSendForm')?.addEventListener('submit',sendMessage);
+  q('rplChatReplyCancel')?.addEventListener('click',cancelReply);
   q('rplChatMediaInput')?.addEventListener('change',e=>{const input=e.currentTarget;const file=input.files?.[0];if(file)uploadChatMedia(file,'media');input.value='';});
   const imageLightbox=q('rplImageLightbox'), imageLightboxImg=q('rplImageLightboxImg');let currentFullImageUrl='',currentFullImageName='foto-rpl.jpg';
   window.rplOpenChatImage=function(img){if(!img)return;currentFullImageUrl=img.dataset.rplFullImage||img.src;currentFullImageName=(img.dataset.rplImageName||'foto-rpl.jpg').replace(/[\\/:*?"<>|]+/g,'_');imageLightboxImg.src=currentFullImageUrl;imageLightbox.hidden=false;document.body.style.overflow='hidden';};
