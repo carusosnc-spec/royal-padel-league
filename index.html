@@ -35,8 +35,27 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
  #rplMainNav .rpl-main-nav-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%!important;}
  #rplMainNav .rpl-main-menu-btn{box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;padding:7px 4px!important;font-size:clamp(9px,2.65vw,11px)!important;line-height:1.18!important;letter-spacing:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal!important;word-break:normal!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:4px!important;}
  #rplMainNav .rpl-main-menu-btn .icon,#rplMainNav .rpl-main-menu-btn svg{flex:0 0 auto!important;max-width:16px!important;}
- #rplMainNav .rpl-submenu-v900:not(.hidden){max-width:100%!important;box-sizing:border-box!important;}
- #rplMainNav .rpl-submenu-btn{font-size:10px!important;padding-left:9px!important;padding-right:9px!important;}
+ #rplMainNav .rpl-submenu-v900:not(.hidden){
+   display:grid!important;
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;
+   gap:6px!important;
+   width:100%!important;
+   max-width:100%!important;
+   box-sizing:border-box!important;
+   padding:7px!important;
+ }
+ #rplMainNav .rpl-submenu-btn{
+   box-sizing:border-box!important;
+   width:100%!important;
+   min-width:0!important;
+   min-height:42px!important;
+   padding:5px 4px!important;
+   font-size:clamp(8px,2.45vw,10px)!important;
+   line-height:1.15!important;
+   white-space:normal!important;
+   overflow-wrap:anywhere!important;
+   text-align:center!important;
+ }
 }
 
 </style>
@@ -1019,7 +1038,7 @@ html,body{overflow-x:hidden!important;}
 .rpl-chat-bubble.mine{align-self:flex-end;background:rgba(231,185,78,.12);border-color:rgba(231,185,78,.28)}
 .rpl-chat-author{font-size:10px;font-weight:900;color:#ffd86a;margin-bottom:4px}.rpl-chat-body{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}.rpl-chat-time{font-size:9px;color:#9da8b4;margin-top:5px;text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:5px}.rpl-chat-receipt{font-size:12px;font-weight:900;letter-spacing:-2px;color:#aebac1;white-space:nowrap}.rpl-chat-receipt.read{color:#53bdeb;letter-spacing:-2px}
 .rpl-chat-report{font-size:10px;padding:4px 7px;margin-top:6px;background:transparent;border-color:rgba(255,255,255,.16);color:#c8d1da}
-.rpl-chat-message-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:5px}.rpl-chat-forward{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;border:1px solid rgba(255,216,106,.25);border-radius:7px;background:rgba(255,216,106,.06);color:#ffd86a;font-size:14px;line-height:1;cursor:pointer}.rpl-chat-forward:hover{background:rgba(255,216,106,.16)}.rpl-chat-forward:focus-visible{outline:2px solid #ffd86a;outline-offset:2px}.rpl-chat-reply{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;border:1px solid rgba(120,190,255,.28);border-radius:7px;background:rgba(120,190,255,.07);color:#9ed3ff;font-size:14px;line-height:1;cursor:pointer}.rpl-chat-reply:hover{background:rgba(120,190,255,.16)}.rpl-chat-reply:focus-visible{outline:2px solid #9ed3ff;outline-offset:2px}.rpl-chat-quoted{margin:0 0 7px;padding:7px 9px;border-left:3px solid #9ed3ff;border-radius:5px;background:rgba(120,190,255,.09);font-size:11px;color:#c5d9e8}.rpl-chat-quoted strong{display:block;color:#9ed3ff;margin-bottom:3px}.rpl-chat-reply-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid rgba(120,190,255,.22);background:rgba(120,190,255,.07);color:#d8e8f4;font-size:12px}.rpl-chat-reply-preview[hidden]{display:none!important}.rpl-chat-reply-preview strong{display:block;color:#9ed3ff;margin-bottom:2px}.rpl-chat-reply-preview span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.rpl-chat-reply-preview button{border:0;background:transparent;color:#cbd8e2;font-size:18px;cursor:pointer;padding:2px 6px}
+.rpl-chat-message-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:5px}.rpl-chat-forward{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;border:1px solid rgba(255,216,106,.25);border-radius:7px;background:rgba(255,216,106,.06);color:#ffd86a;font-size:14px;line-height:1;cursor:pointer}.rpl-chat-forward:hover{background:rgba(255,216,106,.16)}.rpl-chat-forward:focus-visible{outline:2px solid #ffd86a;outline-offset:2px}
 .rpl-forward-backdrop[hidden]{display:none!important}.rpl-forward-backdrop{position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}.rpl-forward-panel{width:min(100%,420px);background:#0b1c2b;border:1px solid rgba(255,216,106,.45);border-radius:16px;padding:18px;box-shadow:0 18px 55px rgba(0,0,0,.55)}.rpl-forward-panel h3{margin:0 0 8px;color:#ffd86a}.rpl-forward-panel p{font-size:12px;color:#c4d0dc}.rpl-forward-panel select{width:100%;padding:11px;background:#071522;color:#fff;border:1px solid #34495c;border-radius:9px}.rpl-forward-buttons{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.rpl-forward-buttons button{min-height:38px;padding:8px 12px}
 .rpl-chat-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:10px;border-top:1px solid rgba(255,255,255,.08);align-items:end}
 .rpl-chat-compose textarea{resize:vertical;min-height:44px;max-height:140px;font-size:14px}.rpl-chat-compose button{min-height:44px}
@@ -1323,6 +1342,37 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
 .rpl-albo-note{border-left:3px solid #e7b94e;padding:9px 12px;background:rgba(231,185,78,.08);border-radius:0 9px 9px 0;color:#e6edf5;line-height:1.45;margin:10px 0}
 @media(max-width:600px){#rplAlboOroOverlay{padding:7px;align-items:stretch}#rplAlboOroPanel{max-height:98dvh;padding:12px;border-radius:14px}.rpl-albo-season-grid,.rpl-albo-comp-grid{grid-template-columns:1fr;gap:9px}.rpl-albo-card{padding:12px}.rpl-top-right-stack{gap:4px}.rpl-top-utility-v900{align-items:flex-start}.rpl-albo-image{max-height:74dvh}}
 </style>
+
+<style id="royal-fip-mobile-player-points">
+#royalFipBetaPage .rpl-ranking-scroll{overflow-x:hidden!important}
+#royalFipBetaPage table{width:100%;table-layout:fixed}
+#royalFipBetaPage th:nth-child(1),#royalFipBetaPage td:nth-child(1){width:48px}
+#royalFipBetaPage th:nth-child(3),#royalFipBetaPage td:nth-child(3){width:112px}
+#royalFipBetaPage .rpl-fip-player-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+#royalFipBetaPage .rpl-fip-player-logo{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;border:1px solid rgba(214,179,75,.7);background:#07121e;cursor:pointer}
+#royalFipBetaPage .rpl-fip-player-label{min-width:0;overflow-wrap:anywhere}
+#royalFipBetaPage .rpl-fip-player-nick{font-size:11px;line-height:1.2}
+#royalFipBetaPage .rpl-fip-points-cell{white-space:nowrap;font-size:14px}
+#royalFipBetaPage .rpl-fip-points-move{font-size:10px;line-height:1.25;white-space:nowrap}
+#royalFipBetaPage .rpl-fip-rank-move{display:block;font-size:9px;line-height:1.15;white-space:nowrap}
+#royalFipBetaPage .rpl-fip-rank-move.up,#royalFipBetaPage .rpl-fip-points-move.up{color:#4ade80}
+#royalFipBetaPage .rpl-fip-rank-move.down,#royalFipBetaPage .rpl-fip-points-move.down{color:#f87171}
+#royalFipBetaPage .rpl-fip-rank-move.same,#royalFipBetaPage .rpl-fip-points-move.same{color:#9ca3af}
+@media(max-width:600px){
+ #royalFipBetaPage .rpl-rotate-hint{display:none!important}
+ #royalFipBetaPage th,#royalFipBetaPage td{padding:9px 5px!important;font-size:12px!important}
+ #royalFipBetaPage th:nth-child(4),#royalFipBetaPage td:nth-child(4),
+ #royalFipBetaPage th:nth-child(5),#royalFipBetaPage td:nth-child(5){display:none!important}
+ #royalFipBetaPage th:nth-child(1),#royalFipBetaPage td:nth-child(1){width:38px}
+ #royalFipBetaPage th:nth-child(3),#royalFipBetaPage td:nth-child(3){width:88px}
+ #royalFipBetaPage .rpl-fip-player-logo{width:30px;height:30px;flex-basis:30px}
+ #royalFipBetaPage .rpl-fip-player-wrap{gap:6px}
+ #royalFipBetaPage .rpl-fip-player-label b{font-size:12px;line-height:1.15}
+ #royalFipBetaPage .rpl-fip-player-nick{font-size:10px}
+ #royalFipBetaPage .rpl-fip-points-cell{font-size:13px!important}
+}
+</style>
+
 </head>
 <body><main>
 <header class="top" style="position:relative;background:linear-gradient(180deg,rgba(2,8,14,.94),rgba(6,18,31,.90));border:1px solid var(--line);border-radius:0 0 22px 22px;padding:18px 18px 20px;text-align:center;box-shadow:0 12px 45px rgba(0,0,0,.45)">
@@ -1427,7 +1477,7 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
             <div id="rplChatThreadTitle" class="rpl-chat-thread-title">Scegli una conversazione</div>
             <div id="rplChatParticipants" class="rpl-chat-participants" hidden></div>
             <div id="rplChatMessages" class="rpl-chat-messages"><div class="rpl-chat-empty">I tuoi messaggi appariranno qui.</div></div>
-            <div id="rplChatReplyPreview" class="rpl-chat-reply-preview" hidden><div style="min-width:0;flex:1"><strong id="rplChatReplyName">Risposta a</strong><span id="rplChatReplyText"></span></div><button type="button" id="rplChatReplyCancel" aria-label="Annulla risposta" title="Annulla risposta">×</button></div><div class="rpl-chat-media-tools"><label for="rplChatMediaInput" title="Invia foto o video" aria-label="Invia foto o video">📷</label><input id="rplChatMediaInput" type="file" accept="image/*,video/*" hidden><button type="button" id="rplChatVoiceBtn" title="Registra un messaggio vocale" aria-label="Registra un messaggio vocale">🎙️</button><span id="rplChatMediaStatus" class="muted" style="font-size:11px;align-self:center"></span></div><form id="rplChatSendForm" class="rpl-chat-compose"><textarea id="rplChatBody" rows="2" maxlength="4000" placeholder="Scrivi un messaggio…"></textarea><button type="submit" class="primary">INVIA</button></form>
+            <div class="rpl-chat-media-tools"><label for="rplChatMediaInput" title="Invia foto o video" aria-label="Invia foto o video">📷</label><input id="rplChatMediaInput" type="file" accept="image/*,video/*" hidden><button type="button" id="rplChatVoiceBtn" title="Registra un messaggio vocale" aria-label="Registra un messaggio vocale">🎙️</button><span id="rplChatMediaStatus" class="muted" style="font-size:11px;align-self:center"></span></div><form id="rplChatSendForm" class="rpl-chat-compose"><textarea id="rplChatBody" rows="2" maxlength="4000" placeholder="Scrivi un messaggio…"></textarea><button type="submit" class="primary">INVIA</button></form>
           </div>
         </div>
         <div class="rpl-chat-footnote">Usa “Segnala” per segnalare un messaggio inappropriato. Evita di condividere dati personali o password.</div>
@@ -1630,11 +1680,11 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
   </div>
   <div id="royalFipBetaStatus" class="muted" style="margin-bottom:12px">Caricamento classifica sperimentale…</div>
   <div class="muted" style="font-size:12px;margin-bottom:12px;padding:12px;border:1px solid rgba(214,179,75,.3);border-radius:10px;background:rgba(214,179,75,.06)">
-   Classifica sperimentale, retroattiva dall’inizio della stagione 2026/27. Sono conteggiati i migliori 10 risultati di ogni giocatore nelle partite confermate. Il punteggio di ogni partita dipende dal piazzamento individuale e dalla difficoltà media delle fasce dei quattro partecipanti. Questa classifica è in <b>BETA</b> e non modifica le classifiche ufficiali RPL.
+   Classifica sperimentale, retroattiva dall’inizio della stagione 2026/27. Sono conteggiati i migliori 10 risultati di ogni giocatore nelle partite confermate. Il punteggio di ogni partita dipende dal piazzamento individuale e dalla difficoltà media delle fasce dei quattro partecipanti. <b>Media fascia</b> indica la media dei valori fascia dei quattro giocatori nelle partite che rientrano nei migliori 10 risultati: è un indicatore della difficoltà media degli incontri conteggiati. Un valore più alto indica che il giocatore ha affrontato mediamente avversari di fascia più alta. Questa classifica è in <b>BETA</b> e non modifica le classifiche ufficiali RPL.
   </div>
   <div class="rpl-rotate-hint" aria-label="Ruota il telefono per vedere tutte le statistiche"><span aria-hidden="true">↻</span> Ruota il telefono per vedere tutte le statistiche</div>
   <div class="scroll rpl-ranking-scroll" style="margin-top:10px">
-   <table><thead><tr><th>#</th><th>Giocatore</th><th>Punti BETA</th><th>Risultati</th><th>Media fascia</th></tr></thead><tbody id="royalFipBetaRanking"></tbody></table>
+   <table><thead><tr><th>#</th><th>Giocatore</th><th>Punti BETA</th><th>Risultati</th><th title="Media dei valori fascia dei quattro partecipanti nelle partite conteggiate nei migliori 10 risultati">Media fascia</th></tr></thead><tbody id="royalFipBetaRanking"></tbody></table>
   </div>
   <div class="muted" style="font-size:11px;margin-top:10px">Punti base: 1° 10 • 2° 6 • 3° 4 • 4° 2. Coefficiente difficoltà: media fascia_value dei quattro partecipanti ÷ 3,5. In caso di parità, si dividono i punti delle posizioni occupate.</div>
  </div>
@@ -1865,6 +1915,7 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
 </div>
 </main>
 
+<style id="rpl-fip-movement-style">.rpl-fip-rank-move{display:inline-block;margin-left:5px;font-size:10px;font-weight:900;white-space:nowrap;vertical-align:middle}.rpl-fip-rank-move.up,.rpl-fip-points-move.up{color:#39d98a}.rpl-fip-rank-move.down,.rpl-fip-points-move.down{color:#ff5c66}.rpl-fip-rank-move.same,.rpl-fip-points-move.same{color:#aeb8c4}.rpl-fip-rank-move.new{color:#60a5fa}.rpl-fip-points-move{font-size:10px;font-weight:800;line-height:1.25;margin-top:3px;white-space:nowrap}</style>
 <script>
 const SUPABASE_URL="https://vanbadzkxvextdvnqwtr.supabase.co";
 const SUPABASE_KEY="sb_publishable_2NzwAEuFrb_8RXvAplLHPA_DegAhVvs";
@@ -5753,8 +5804,6 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
       else{participants.hidden=true;participants.textContent='';}
     }
     if(render)renderRooms();
-    chatForceScrollBottom=true;
-    cancelReply();
     q('rplChatMessages').innerHTML='<div class="rpl-chat-empty">Caricamento messaggi…</div>';
     // Aggiorna le ricevute solo quando si entra nella chat. Gli eventi realtime delle
     // ricevute non devono richiamare openRoom, altrimenti si crea un ciclo di ricariche.
@@ -5780,13 +5829,8 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
         .subscribe();
     }
   }
-  let chatForceScrollBottom=true;
-  const rplReplyPrefix='[[RPL_REPLY_V1]]';
   async function renderMessages(messages){
     const host=q('rplChatMessages');if(!host)return;
-    const previousScrollTop=host.scrollTop;
-    const wasNearBottom=(host.scrollHeight-host.scrollTop-host.clientHeight)<90;
-    const shouldScrollToBottom=chatForceScrollBottom||wasNearBottom;
     const ids=[...new Set(messages.map(m=>m.sender_player_id))];
     let people=[];
     if(ids.length){const {data}=await sb().from('players').select('id,name,nickname').in('id',ids);people=data||[];}
@@ -5809,18 +5853,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
     const rendered=[];
     for(const m of messages){
       const mine=String(m.sender_player_id)===String(currentPlayerId);
-      let body=m.deleted_at?'[Messaggio rimosso]':(m.body||'');
-      let replyQuote='';
-      if(!m.deleted_at&&body.startsWith(rplReplyPrefix)){
-        const lineEnd=body.indexOf('\n');
-        if(lineEnd>rplReplyPrefix.length){
-          try{
-            const quote=JSON.parse(body.slice(rplReplyPrefix.length,lineEnd));
-            replyQuote=`<div class="rpl-chat-quoted"><strong>${esc(quote.name||'Messaggio')}</strong>${esc(quote.text||'')}</div>`;
-            body=body.slice(lineEnd+1);
-          }catch(_){}
-        }
-      }
+      const body=m.deleted_at?'[Messaggio rimosso]':m.body;
       let media='';
       if(!m.deleted_at&&m.media_path){
         const {data:signed,error:signedError}=await sb().storage.from('rpl-chat-media').createSignedUrl(m.media_path,3600);
@@ -5847,38 +5880,14 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
       const isRead=mine&&recipientIds.length>0&&recipientIds.every(readByRecipient);
       const isDelivered=mine&&recipientIds.length>0&&recipientIds.every(deliveredByRecipient);
       const receipt=mine?`<span class="rpl-chat-receipt ${isRead?'read':isDelivered?'delivered':''}" title="${isRead?'Letto':isDelivered?'Consegnato':'Inviato'}" aria-label="${isRead?'Letto':isDelivered?'Consegnato':'Inviato'}">${isDelivered||isRead?'✓✓':'✓'}</span>`:'';
-      const senderLabel=mine?'Tu':(names.get(String(m.sender_player_id))||'Giocatore');
-      rendered.push(`<article class="rpl-chat-bubble ${mine?'mine':''}"><div class="rpl-chat-author">${esc(senderLabel)}</div>${replyQuote}${body?`<div class="rpl-chat-body">${esc(body)}</div>`:''}${media}<div class="rpl-chat-time"><span>${esc(dateLabel(m.created_at))}</span>${receipt}</div>${!m.deleted_at?`<div class="rpl-chat-message-actions"><button type="button" class="rpl-chat-reply" data-reply="${esc(m.id)}" data-reply-name="${esc(senderLabel)}" title="Rispondi" aria-label="Rispondi al messaggio">↩</button><button type="button" class="rpl-chat-forward" data-forward="${esc(m.id)}" title="Inoltra messaggio" aria-label="Inoltra messaggio">↪</button>${!mine?`<button type="button" class="rpl-chat-report" data-report="${esc(m.id)}">⚑ Segnala</button>`:''}</div>`:''}</article>`);
+      rendered.push(`<article class="rpl-chat-bubble ${mine?'mine':''}"><div class="rpl-chat-author">${esc(mine?'Tu':(names.get(String(m.sender_player_id))||'Giocatore'))}</div>${body?`<div class="rpl-chat-body">${esc(body)}</div>`:''}${media}<div class="rpl-chat-time"><span>${esc(dateLabel(m.created_at))}</span>${receipt}</div>${!m.deleted_at?`<div class="rpl-chat-message-actions"><button type="button" class="rpl-chat-forward" data-forward="${esc(m.id)}" title="Inoltra messaggio" aria-label="Inoltra messaggio">↪</button>${!mine?`<button type="button" class="rpl-chat-report" data-report="${esc(m.id)}">⚑ Segnala</button>`:''}</div>`:''}</article>`);
     }
     host.innerHTML=messages.length?rendered.join(''):'<div class="rpl-chat-empty">Ancora nessun messaggio. Rompi il ghiaccio! 🎾</div>';
-    if(shouldScrollToBottom)host.scrollTop=host.scrollHeight;
-    else host.scrollTop=previousScrollTop;
-    chatForceScrollBottom=false;
+    host.scrollTop=host.scrollHeight;
   }
   let forwardingMessageId=null;
-  let replyingToMessageId=null;
-  function openReply(id,name){
-    const msg=currentMessages.find(m=>String(m.id)===String(id));if(!msg||msg.deleted_at)return;
-    replyingToMessageId=String(id);
-    const preview=q('rplChatReplyPreview'),nameEl=q('rplChatReplyName'),textEl=q('rplChatReplyText');
-    let excerpt=String(msg.body||'').trim();
-    if(excerpt.startsWith(rplReplyPrefix)){const end=excerpt.indexOf('\n');if(end>0){try{const old=JSON.parse(excerpt.slice(rplReplyPrefix.length,end));excerpt=old.text+' — '+excerpt.slice(end+1);}catch(_){}}}
-    if(msg.media_path&&!excerpt)excerpt=String(msg.media_type||'').startsWith('audio/')?'Messaggio vocale':String(msg.media_type||'').startsWith('video/')?'Video':'Foto o allegato';
-    if(excerpt.length>220)excerpt=excerpt.slice(0,217)+'…';
-    if(nameEl)nameEl.textContent='Risposta a '+(name||'messaggio');
-    if(textEl)textEl.textContent=excerpt||'Messaggio';
-    if(preview)preview.hidden=false;
-    q('rplChatBody')?.focus();
-  }
-  function cancelReply(){
-    replyingToMessageId=null;
-    const preview=q('rplChatReplyPreview');if(preview)preview.hidden=true;
-    const nameEl=q('rplChatReplyName'),textEl=q('rplChatReplyText');if(nameEl)nameEl.textContent='Risposta a';if(textEl)textEl.textContent='';
-  }
   // Delegazione eventi: garantisce che le icone restino cliccabili anche dopo gli aggiornamenti realtime.
   q('rplChatMessages')?.addEventListener('click',e=>{
-    const reply=e.target?.closest?.('[data-reply]');
-    if(reply){e.preventDefault();e.stopPropagation();openReply(reply.dataset.reply,reply.dataset.replyName);return;}
     const forward=e.target?.closest?.('[data-forward]');
     if(forward){e.preventDefault();e.stopPropagation();openForwardDialog(forward.dataset.forward);return;}
     const report=e.target?.closest?.('[data-report]');
@@ -5939,27 +5948,14 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
   }
   async function sendMessage(e){
     e.preventDefault();if(busy)return;
-    const typedBody=q('rplChatBody')?.value.trim();
-    if(!typedBody){status('Scrivi un messaggio oppure scegli una foto/video o registra un vocale.','err');return;}
+    const body=q('rplChatBody')?.value.trim();
+    if(!body){status('Scrivi un messaggio oppure scegli una foto/video o registra un vocale.','err');return;}
     if(!selectedRoomId){status('Scegli una conversazione prima di inviare.','err');return;}
-    let body=typedBody;
-    if(replyingToMessageId){
-      const original=currentMessages.find(m=>String(m.id)===String(replyingToMessageId));
-      if(original&&!original.deleted_at){
-        let quoted=String(original.body||'').trim();
-        if(quoted.startsWith(rplReplyPrefix)){const end=quoted.indexOf('\\n');if(end>0){try{const old=JSON.parse(quoted.slice(rplReplyPrefix.length,end));quoted=(old.text+' — '+quoted.slice(end+1)).trim();}catch(_){}}}
-        if(original.media_path&&!quoted)quoted=String(original.media_type||'').startsWith('audio/')?'Messaggio vocale':String(original.media_type||'').startsWith('video/')?'Video':'Foto o allegato';
-        if(quoted.length>220)quoted=quoted.slice(0,217)+'…';
-        const sender=String(original.sender_player_id)===String(currentPlayerId)?'Tu':(q('rplChatReplyName')?.textContent.replace(/^Risposta a /,'')||'Giocatore');
-        body=rplReplyPrefix+JSON.stringify({name:sender,text:quoted||'Messaggio'})+'\\n'+typedBody;
-      }
-    }
-    if(body.length>4000){status('La risposta è troppo lunga. Riduci il testo e riprova.','err');return;}
     busy=true;const btn=q('rplChatSendForm')?.querySelector('button');if(btn)btn.disabled=true;
     const {error}=await sb().from('rpl_messages').insert({conversation_id:selectedRoomId,sender_player_id:currentPlayerId,body});
     busy=false;if(btn)btn.disabled=false;
     if(error){status('Messaggio non inviato. Potresti non essere autorizzato a scrivere in questa chat.','err');console.error('RPL send message',error);return;}
-    q('rplChatBody').value='';cancelReply();await openRoom(selectedRoomId,false);
+    q('rplChatBody').value='';await openRoom(selectedRoomId,false);
   }
   async function uploadChatMedia(file,kind='media',duration=null){
     if(busy)return;
@@ -6075,7 +6071,6 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
   q('rplForwardConfirm')?.addEventListener('click',forwardMessage);
   q('rplForwardBackdrop')?.addEventListener('click',e=>{if(e.target===q('rplForwardBackdrop'))closeForwardDialog();});
   q('rplChatSendForm')?.addEventListener('submit',sendMessage);
-  q('rplChatReplyCancel')?.addEventListener('click',cancelReply);
   q('rplChatMediaInput')?.addEventListener('change',e=>{const input=e.currentTarget;const file=input.files?.[0];if(file)uploadChatMedia(file,'media');input.value='';});
   const imageLightbox=q('rplImageLightbox'), imageLightboxImg=q('rplImageLightboxImg');let currentFullImageUrl='',currentFullImageName='foto-rpl.jpg';
   window.rplOpenChatImage=function(img){if(!img)return;currentFullImageUrl=img.dataset.rplFullImage||img.src;currentFullImageName=(img.dataset.rplImageName||'foto-rpl.jpg').replace(/[\\/:*?"<>|]+/g,'_');imageLightboxImg.src=currentFullImageUrl;imageLightbox.hidden=false;document.body.style.overflow='hidden';};
@@ -6422,43 +6417,59 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
   (sr.data||[]).forEach(x=>{const k=String(x.match_id);if(!setsByMatch.has(k))setsByMatch.set(k,[]);setsByMatch.get(k).push(x);});
   const awardByPlayer=new Map();
   (ar.data||[]).forEach(x=>{const k=String(x.player_id);if(!awardByPlayer.has(k))awardByPlayer.set(k,[]);awardByPlayer.get(k).push(x);});
-  const results=new Map();
-  matches.forEach(m=>{
-   const key=String(m.id), participants=mpByMatch.get(key)||[];
-   if(participants.length!==4)return;
-   const vals=participants.map(x=>Number(x.fascia_value)).filter(Number.isFinite);
-   if(vals.length!==4)return;
-   const difficulty=vals.reduce((a,b)=>a+b,0)/4, coefficient=difficulty/3.5;
-   const st=(setsByMatch.get(key)||[]), scores=new Map();
-   participants.forEach(p=>scores.set(String(p.player_id),{id:String(p.player_id),sets:0,games:0}));
-   st.forEach(s=>{
-    const A=[String(s.pair_a_player_1),String(s.pair_a_player_2)],B=[String(s.pair_b_player_1),String(s.pair_b_player_2)];
-    const ga=Number(s.games_a)||0,gb=Number(s.games_b)||0;
-    A.forEach(id=>{const q=scores.get(id);if(q){q.games+=ga;if(ga>gb)q.sets++;}});
-    B.forEach(id=>{const q=scores.get(id);if(q){q.games+=gb;if(gb>ga)q.sets++;}});
-   });
-   const ranked=[...scores.values()].sort((a,b)=>b.sets-a.sets||b.games-a.games);
-   let i=0;
-   while(i<ranked.length){
-    let j=i+1;while(j<ranked.length&&ranked[j].sets===ranked[i].sets&&ranked[j].games===ranked[i].games)j++;
-    const avgBase=BASE.slice(i,j).reduce((a,b)=>a+b,0)/(j-i);
-    const points=avgBase*coefficient;
-    ranked.slice(i,j).forEach(q=>{
-     const player=playerMap.get(q.id);
-     if(!player||player.is_guest===true)return;
-     if(!results.has(q.id))results.set(q.id,{player,all:[]});
-     results.get(q.id).all.push({points,difficulty,date:m.played_at});
+  function buildRanking(matchList){
+   const results=new Map();
+   matchList.forEach(m=>{
+    const key=String(m.id), participants=mpByMatch.get(key)||[];
+    if(participants.length!==4)return;
+    const vals=participants.map(x=>Number(x.fascia_value)).filter(Number.isFinite);
+    if(vals.length!==4)return;
+    const difficulty=vals.reduce((a,b)=>a+b,0)/4, coefficient=difficulty/3.5;
+    const st=setsByMatch.get(key)||[], scores=new Map();
+    participants.forEach(p=>scores.set(String(p.player_id),{id:String(p.player_id),sets:0,games:0}));
+    st.forEach(s=>{
+     const A=[String(s.pair_a_player_1),String(s.pair_a_player_2)],B=[String(s.pair_b_player_1),String(s.pair_b_player_2)];
+     const ga=Number(s.games_a)||0,gb=Number(s.games_b)||0;
+     A.forEach(id=>{const q=scores.get(id);if(q){q.games+=ga;if(ga>gb)q.sets++;}});
+     B.forEach(id=>{const q=scores.get(id);if(q){q.games+=gb;if(gb>ga)q.sets++;}});
     });
-    i=j;
-   }
-  });
-  const rows=[...results.values()].map(x=>{
-   const sorted=x.all.slice().sort((a,b)=>b.points-a.points);
-   const best=sorted.slice(0,10), total=best.reduce((a,b)=>a+b.points,0);
-   return {player:x.player,total,count:best.length,played:x.all.length,avg:best.length?best.reduce((a,b)=>a+b.difficulty,0)/best.length:0};
-  }).sort((a,b)=>b.total-a.total||a.player.name.localeCompare(b.player.name,'it'));
-  body.innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.player.name)}</b>${r.player.nickname?`<div class="muted" style="font-size:11px">${esc(r.player.nickname)}</div>`:''}</td><td><b>${r.total.toFixed(2)}</b></td><td>${r.count}${r.played>10?` <span class="muted">(${r.played} tot.)</span>`:''}</td><td>${r.avg.toFixed(2)}</td></tr>`).join('');
-  status.textContent=`${matches.length} partite confermate analizzate • ${rows.length} giocatori classificati • migliori 10 risultati per giocatore.`;
+    const ranked=[...scores.values()].sort((a,b)=>b.sets-a.sets||b.games-a.games);
+    let i=0;
+    while(i<ranked.length){
+     let j=i+1;while(j<ranked.length&&ranked[j].sets===ranked[i].sets&&ranked[j].games===ranked[i].games)j++;
+     const avgBase=BASE.slice(i,j).reduce((a,b)=>a+b,0)/(j-i), points=avgBase*coefficient;
+     ranked.slice(i,j).forEach(q=>{
+      const player=playerMap.get(q.id);if(!player||player.is_guest===true)return;
+      if(!results.has(q.id))results.set(q.id,{player,all:[]});
+      results.get(q.id).all.push({points,difficulty,date:m.played_at});
+     });
+     i=j;
+    }
+   });
+   return [...results.values()].map(x=>{
+    const sorted=x.all.slice().sort((a,b)=>b.points-a.points);
+    const best=sorted.slice(0,10),total=best.reduce((a,b)=>a+b.points,0);
+    return {player:x.player,total,count:best.length,played:x.all.length,avg:best.length?best.reduce((a,b)=>a+b.difficulty,0)/best.length:0};
+   }).sort((a,b)=>b.total-a.total||a.player.name.localeCompare(b.player.name,'it'));
+  }
+  const rows=buildRanking(matches);
+  // Fotografia precedente: stessa classifica ricalcolata escludendo l'ultima partita confermata.
+  const previousRows=buildRanking(matches.slice(0,-1));
+  const previousById=new Map(previousRows.map((r,i)=>[String(r.player.id),{rank:i+1,total:r.total}]));
+  body.innerHTML=rows.map((r,i)=>{
+   const id=String(r.player.id),prev=previousById.get(id),rank=i+1;
+   let rankHtml='<span class="rpl-fip-rank-move same" title="Posizione invariata">＝</span>';
+   if(!prev)rankHtml='<span class="rpl-fip-rank-move new" title="Prima presenza nella classifica">NEW</span>';
+   else if(prev.rank>rank)rankHtml=`<span class="rpl-fip-rank-move up" title="È salito di ${prev.rank-rank} posizioni">▲ ${prev.rank-rank}</span>`;
+   else if(prev.rank<rank)rankHtml=`<span class="rpl-fip-rank-move down" title="È sceso di ${rank-prev.rank} posizioni">▼ ${rank-prev.rank}</span>`;
+   const delta=r.total-(prev?prev.total:0);
+   const deltaLabel=delta>0.0001?'▲ +'+delta.toFixed(2):delta< -0.0001?'▼ '+delta.toFixed(2):'＝ 0,00';
+   const deltaClass=delta>0.0001?'up':delta< -0.0001?'down':'same';
+   const logo=typeof logoFile==='function'?logoFile(r.player.name):'';
+   const profileAction=Number.isFinite(Number(r.player.id))?`onclick="openRplPlayerProfile(${Number(r.player.id)});event.stopPropagation()"`:''; 
+   return `<tr><td class="rpl-fip-rank-cell"><b>${rank}</b>${rankHtml}</td><td class="rpl-fip-player-cell"><div class="rpl-fip-player-wrap"><img class="rpl-fip-player-logo" src="${esc(logo)}" alt="${esc(r.player.name)}" data-player-profile="${esc(r.player.id)}" ${profileAction}><div class="rpl-fip-player-label"><b>${esc(r.player.name)}</b>${r.player.nickname?`<div class="muted rpl-fip-player-nick">${esc(r.player.nickname)}</div>`:''}</div></div></td><td class="rpl-fip-points-cell"><b>${r.total.toFixed(2)}</b><div class="rpl-fip-points-move ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</div></td><td class="rpl-fip-results-cell">${r.count}${r.played>10?` <span class="muted">(${r.played} tot.)</span>`:''}</td><td class="rpl-fip-average-cell">${r.avg.toFixed(2)}</td></tr>`;
+  }).join('');
+  status.textContent=`${matches.length} partite confermate analizzate • ${rows.length} giocatori classificati • migliori 10 risultati per giocatore. Variazioni rispetto a prima dell'ultima partita confermata.`;
  }
  function open(){
   ['publicPage','partialPage','bonusPage','adminPage','publicCalendarPage','playerAreaPage','betaRankingPage','historyView'].forEach(id=>$(id)?.classList.add('hidden'));
