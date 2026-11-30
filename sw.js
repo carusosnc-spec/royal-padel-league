@@ -89,7 +89,7 @@ async function injectRoyalPay(response, requestUrl) {
   const injectedScripts = [
     ['rpl-ranking-evolution.js', '<script src="./rpl-ranking-evolution.js?v=1" defer></script>'],
     ['rpl-last-sets.js', '<script src="./rpl-last-sets.js?v=2" defer></script>'],
-    ['rpl-ranking-movement.js', '<script src="./rpl-ranking-movement.js?v=9" defer></script>'],
+    ['rpl-ranking-movement.js', '<script src="./rpl-ranking-movement.js?v=10" defer></script>'],
     ['rpl-vote-alert.js', '<script src="./rpl-vote-alert.js?v=1" defer></script>'],
     ['rpl-player-logos.js', '<script src="./rpl-player-logos.js?v=1" defer></script>'],
     ['rpl-db-timestamp.js', '<script src="./rpl-db-timestamp.js?v=2" defer></script>']

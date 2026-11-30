@@ -1358,6 +1358,7 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
     <button type="button" id="rplRankGeneralBtn" class="rpl-submenu-btn primary">🏆 Classifica generale</button>
     <button type="button" id="rplRankPartialBtn" class="rpl-submenu-btn">📊 Classifica parziale</button>
     <button type="button" id="rplRankBonusBtn" class="rpl-submenu-btn">🏅 Classifica bonus</button>
+    <button type="button" id="rplRankBetaBtn" class="rpl-submenu-btn">🧪 Classifica Beta Test</button>
   </div>
   <div id="rplCalendarSubmenu" class="rpl-submenu-v900 hidden">
     <button type="button" id="rplCalendarMainBtn" class="rpl-submenu-btn primary">📅 Calendario</button>
@@ -1599,6 +1600,25 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
 </div>
 </section>
 
+
+
+<section id="betaRankingPage" class="hidden">
+  <div class="card">
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="display:inline-block;padding:10px 24px;border:1px solid #60a5fa;border-radius:14px;background:linear-gradient(180deg,rgba(59,130,246,.16),rgba(0,0,0,.12));color:#bfdbfe;font-size:23px;font-weight:900;letter-spacing:.06em">🧪 CLASSIFICA BETA TEST</div>
+      <div style="font-size:11px;color:#9aa9b8;letter-spacing:.18em;margin-top:8px">SIMULAZIONE SPERIMENTALE • NON UFFICIALE</div>
+    </div>
+    <div class="muted" id="betaRankingStatus" style="margin-bottom:12px">Calcolo della classifica sperimentale…</div>
+    <div class="muted" style="font-size:12px;margin-bottom:12px;padding:10px;border:1px solid rgba(96,165,250,.28);border-radius:10px;background:rgba(59,130,246,.06)">
+      Simulazione chiusura novembre 2026: soglia personale in base al mese del primo set (settembre 25, ottobre 15, novembre 5). I set mancanti valgono min(Base Reale, 10). Nessun set bonus per chi non ha ancora giocato; MVP e Imbattuto restano conteggiati solo sui set reali.
+    </div>
+    <div class="rpl-rotate-hint" aria-label="Ruota il telefono per vedere tutte le statistiche"><span aria-hidden="true">↻</span> Ruota il telefono per vedere tutte le statistiche</div>
+    <div class="scroll rpl-ranking-scroll" style="margin-top:10px"><table>
+      <thead><tr><th>#</th><th>Giocatore</th><th>Punti</th><th>Set disputati</th><th>Set Base 10</th><th>% Reali (min. 60%)</th><th>Base reale</th><th>Media Base 10</th><th>MVP</th><th>Imb.</th></tr></thead>
+      <tbody id="betaRanking"></tbody>
+    </table></div>
+  </div>
+</section>
 
 <section id="bonusPage" class="hidden">
 <div class="card">
@@ -2061,10 +2081,18 @@ async function loadRanking(){
   ]);
   if(mpe||se||ae){$("status").textContent="Errore lettura dati RPL.";return}
   const snap={};(mp||[]).forEach(x=>{snap[x.match_id+"_"+x.player_id]=x});
+  const matchDateById=Object.fromEntries((matches||[]).map(m=>[String(m.id),m.played_at]));
+  const markRealSet=(playerId,matchId)=>{
+    const st=calculationStats.find(z=>String(z.id)===String(playerId));
+    if(!st)return;
+    const d=matchDateById[String(matchId)];
+    if(d && (!st.firstSetAt || new Date(d)<new Date(st.firstSetAt)))st.firstSetAt=d;
+  };
   (sets||[]).forEach(x=>{
     const A=[x.pair_a_player_1,x.pair_a_player_2],B=[x.pair_b_player_1,x.pair_b_player_2];
     const ga=x.games_a,gb=x.games_b;
     const win=ga>gb?A:B,lose=ga>gb?B:A,wg=Math.max(ga,gb),lg=Math.min(ga,gb);
+    [...A,...B].forEach(pid=>markRealSet(pid,x.match_id));
     win.forEach(pid=>{let s=calculationStats.find(z=>z.id===pid);if(!s)return;s.sets++;s.games+=wg;s.pt+=(snap[x.match_id+"_"+lose[0]]?.fascia_value||0)+(snap[x.match_id+"_"+lose[1]]?.fascia_value||0)});
     lose.forEach(pid=>{let s=calculationStats.find(z=>z.id===pid);if(s){s.sets++;s.games+=lg}});
   });
@@ -3751,12 +3779,12 @@ document.addEventListener("DOMContentLoaded",()=>{ rplNormalizePublicNav();
   function hidePlayer(){const p=el('playerAreaPage');if(p){p.classList.add('hidden');p.style.setProperty('display','none','important');}}
   function clearActive(activeId){ids.forEach(id=>el(id)?.classList.toggle('primary',id===activeId));}
   function prep(activeId){hidePlayer();clearActive(activeId);}
-  function showHome(){prep('publicBtn');location.hash='';el('publicCalendarPage')?.classList.add('hidden');el('partialPage')?.classList.add('hidden');el('adminPage')?.classList.add('hidden');el('bonusPage')?.classList.add('hidden');el('historyView')?.style.setProperty('display','none','important');el('publicPage')?.classList.remove('hidden');el('publicPage')?.style.removeProperty('display');if(typeof loadRanking==='function')loadRanking();window.scrollTo(0,0);}
+  function showHome(){prep('publicBtn');location.hash='';el('publicCalendarPage')?.classList.add('hidden');el('partialPage')?.classList.add('hidden');el('adminPage')?.classList.add('hidden');el('bonusPage')?.classList.add('hidden');el('betaRankingPage')?.classList.add('hidden');el('historyView')?.style.setProperty('display','none','important');el('publicPage')?.classList.remove('hidden');el('publicPage')?.style.removeProperty('display');if(typeof loadRanking==='function')loadRanking();window.scrollTo(0,0);}
   function showCalendar(){prep('calendarPublicBtn');if(typeof window.showPublicCalendar==='function')window.showPublicCalendar();clearActive('calendarPublicBtn');}
-  function showPartial(){prep('partialBtn');location.hash='partial';el('publicPage')?.classList.add('hidden');el('publicCalendarPage')?.classList.add('hidden');el('adminPage')?.classList.add('hidden');el('bonusPage')?.classList.add('hidden');el('historyView')?.style.setProperty('display','none','important');el('partialPage')?.classList.remove('hidden');el('partialPage')?.style.removeProperty('display');if(typeof window.showPartial==='function')window.showPartial();clearActive('partialBtn');window.scrollTo(0,0);}
-  function showHistory(){prep('historyBtn');location.hash='history';el('publicPage')?.classList.add('hidden');el('publicCalendarPage')?.classList.add('hidden');el('partialPage')?.classList.add('hidden');el('adminPage')?.classList.add('hidden');el('bonusPage')?.classList.add('hidden');if(typeof window.showHistory==='function')window.showHistory();clearActive('historyBtn');window.scrollTo(0,0);}
+  function showPartial(){prep('partialBtn');location.hash='partial';el('publicPage')?.classList.add('hidden');el('publicCalendarPage')?.classList.add('hidden');el('adminPage')?.classList.add('hidden');el('bonusPage')?.classList.add('hidden');el('betaRankingPage')?.classList.add('hidden');el('historyView')?.style.setProperty('display','none','important');el('partialPage')?.classList.remove('hidden');el('partialPage')?.style.removeProperty('display');if(typeof window.showPartial==='function')window.showPartial();clearActive('partialBtn');window.scrollTo(0,0);}
+  function showHistory(){prep('historyBtn');location.hash='history';el('publicPage')?.classList.add('hidden');el('publicCalendarPage')?.classList.add('hidden');el('partialPage')?.classList.add('hidden');el('adminPage')?.classList.add('hidden');el('bonusPage')?.classList.add('hidden');el('betaRankingPage')?.classList.add('hidden');if(typeof window.showHistory==='function')window.showHistory();clearActive('historyBtn');window.scrollTo(0,0);}
   function showBonusNow(){prep('bonusBtn');if(typeof window.showBonus==='function')window.showBonus();clearActive('bonusBtn');}
-  function showAdmin(){prep('adminBtn');location.hash='';el('publicPage')?.classList.add('hidden');el('publicCalendarPage')?.classList.add('hidden');el('partialPage')?.classList.add('hidden');el('bonusPage')?.classList.add('hidden');el('historyView')?.style.setProperty('display','none','important');el('adminPage')?.classList.remove('hidden');el('adminPage')?.style.removeProperty('display');clearActive('adminBtn');window.scrollTo(0,0);}
+  function showAdmin(){prep('adminBtn');location.hash='';el('publicPage')?.classList.add('hidden');el('publicCalendarPage')?.classList.add('hidden');el('partialPage')?.classList.add('hidden');el('bonusPage')?.classList.add('hidden');el('betaRankingPage')?.classList.add('hidden');el('historyView')?.style.setProperty('display','none','important');el('adminPage')?.classList.remove('hidden');el('adminPage')?.style.removeProperty('display');clearActive('adminBtn');window.scrollTo(0,0);}
   function install(){
     const map={publicBtn:showHome,calendarPublicBtn:showCalendar,partialBtn:showPartial,historyBtn:showHistory,bonusBtn:showBonusNow,adminBtn:showAdmin};
     Object.entries(map).forEach(([id,fn])=>el(id)?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();fn();},true));
@@ -4185,7 +4213,7 @@ async function loadPublicCalendar(){
 <script id="rpl-v6552-final-navigation">
 (function(){
   const NAV=['calendarPublicBtn','partialBtn','publicBtn','historyBtn','bonusBtn','adminBtn'];
-  const SEC=['publicCalendarPage','publicPage','partialPage','historyView','bonusPage','adminPage'];
+  const SEC=['publicCalendarPage','publicPage','partialPage','historyView','bonusPage','betaRankingPage','adminPage'];
 
   function el(id){return document.getElementById(id);}
   function hideAll(){
@@ -4360,7 +4388,7 @@ async function loadPublicCalendar(){
      summary.textContent=`Bonus mensile: primi 10 classificati. ${lastClosed?'Ultimo mese chiuso: '+lastClosed+'. ':''}${current?'I dati provvisori di '+current.label+' sono presi con la stessa logica della Classifica Parziale del mese in corso.':''}`;
    }catch(e){console.error(e);summary.textContent='Errore nel calcolo della Classifica Bonus: '+(e.message||e);body.innerHTML='';}
  }
- function showBonus(){['publicPage','partialPage','adminPage'].forEach(id=>$(id)?.classList.add('hidden'));$('historyView')?.style.setProperty('display','none');$('publicCalendarPage')?.classList.add('hidden');$('bonusPage')?.classList.remove('hidden');['publicBtn','partialBtn','historyBtn','adminBtn','calendarPublicBtn'].forEach(id=>$(id)?.classList.remove('primary'));$('bonusBtn')?.classList.add('primary');location.hash='bonus';loadBonus();window.scrollTo(0,0);}
+ function showBonus(){['publicPage','partialPage','betaRankingPage','adminPage'].forEach(id=>$(id)?.classList.add('hidden'));$('historyView')?.style.setProperty('display','none');$('publicCalendarPage')?.classList.add('hidden');$('bonusPage')?.classList.remove('hidden');['publicBtn','partialBtn','historyBtn','adminBtn','calendarPublicBtn'].forEach(id=>$(id)?.classList.remove('primary'));$('bonusBtn')?.classList.add('primary');location.hash='bonus';loadBonus();window.scrollTo(0,0);}
  window.showBonus=showBonus;window.loadBonus=loadBonus;
  document.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#bonus')showBonus();});
 })();
@@ -4609,7 +4637,7 @@ async function loadPublicCalendar(){
   const normalizePhone=v=>{let x=String(v||'').replace(/[^\d+]/g,'');if(x.startsWith('00'))x='+'+x.slice(2);if(x.startsWith('+'))return x;if(x.startsWith('39'))return '+'+x;return '+39'+x.replace(/^0/,'');};
   const playerLogo=name=>{try{return typeof window.logoFile==='function'?window.logoFile(name):''}catch(e){return ''}};
   const rplProfileDate=window.rplProfileDate, rplProfileAge=window.rplProfileAge, rplProfileSide=window.rplProfileSide, rplProfileStyle=window.rplProfileStyle;
-  function hidePublicSections(){['publicPage','partialPage','adminPage','publicCalendarPage','bonusPage'].forEach(id=>{const el=q(id);if(el){el.classList.add('hidden');el.style.setProperty('display','none','important')}});const h=q('historyView');if(h)h.style.setProperty('display','none','important');}
+  function hidePublicSections(){['publicPage','partialPage','adminPage','publicCalendarPage','bonusPage','betaRankingPage'].forEach(id=>{const el=q(id);if(el){el.classList.add('hidden');el.style.setProperty('display','none','important')}});const h=q('historyView');if(h)h.style.setProperty('display','none','important');}
   function hidePlayerArea(){const p=q('playerAreaPage');if(p){p.classList.add('hidden');p.style.setProperty('display','none','important');}}
   function playerNavActive(){['calendarPublicBtn','partialBtn','publicBtn','historyBtn','bonusBtn','adminBtn','playerAreaBtn'].forEach(id=>q(id)?.classList.remove('primary'));q('playerAreaBtn')?.classList.add('primary');}
   function showPlayerArea(){location.hash='player';hidePublicSections();const page=q('playerAreaPage');if(page){page.classList.remove('hidden');page.style.display='block';}playerNavActive();window.scrollTo(0,0);loadPlayerSession();}
@@ -6287,3 +6315,55 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
 })();
 </script>
 </body></html>
+<script id="rpl-beta-ranking-controller-v1">
+(function(){
+  const $=id=>document.getElementById(id);
+  function renderBetaRanking(){
+    const body=$('betaRanking');
+    const status=$('betaRankingStatus');
+    if(!body||!status||!Array.isArray(stats))return;
+
+    // Soglia cumulativa uguale per tutti e legata al mese corrente:
+    // settembre 5, ottobre 15, novembre 25, dicembre 35,
+    // gennaio 45, febbraio 55, da marzo 65.
+    const monthlyThreshold=minSetsForCurrentMonthClose();
+    const rows=stats.map(s=>{
+      const realBase=s.sets>0?((s.pt+s.games*.30+s.sets*.10)/s.sets)*10:0;
+      // I set Base 10 si attivano solo dopo il primo set reale.
+      const threshold=s.sets>0?(monthlyThreshold||0):0;
+      const missing=threshold>0?Math.max(0,threshold-s.sets):0;
+      const missingValue=Math.min(realBase,10);
+      const stabilizedBase=s.sets===0?0:
+        (missing===0?realBase:((realBase*s.sets)+(missingValue*missing))/threshold);
+      const realPct=threshold>0?Math.min(s.sets,threshold)/threshold*100:0;
+      const bonusPct=threshold>0?missing/threshold*100:0;
+      const realAwards=s.sets===0?0:s.mvp*1.5+s.imb;
+      const betaTotal=s.sets===0?0:stabilizedBase+realAwards;
+      return {...s,realBase,threshold,missing,stabilizedBase,realPct,bonusPct,betaTotal};
+    }).sort((a,b)=>b.betaTotal-a.betaTotal||b.stabilizedBase-a.stabilizedBase||b.sets-a.sets||a.name.localeCompare(b.name,'it'));
+
+    body.innerHTML=rows.map((s,i)=>`<tr class="${i<3?'rpl-podium-'+(i+1):''}">
+      <td><b>${i+1}</b></td>
+      <td><div style="display:flex;align-items:center;gap:9px"><img src="${logoFile(s.name)}" alt="${s.name}" data-player-profile="${s.id}" onclick="openRplPlayerProfile(${s.id});event.stopPropagation()" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid #60a5fa;background:#07121e;cursor:pointer"><div><b class="rpl-ranking-player-name">${s.name}</b><br><span class="rpl-ranking-player-nick">${s.nick||''}</span></div></div></td>
+      <td><b style="color:#bfdbfe;font-size:16px">${s.betaTotal.toFixed(2)}</b></td>
+      <td>${s.sets}</td><td>${s.missing}</td><td style="white-space:nowrap">${s.threshold>0?`${s.realPct.toFixed(0)}% ${s.realPct>=60?'✓':'⚠'}`:'—'}</td><td>${s.realBase.toFixed(2)}</td><td><b>${s.stabilizedBase.toFixed(2)}</b></td><td>${s.mvp}</td><td>${s.imb}</td>
+    </tr>`).join('');
+    const monthNames=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+    const currentMonth=monthNames[new Date().getMonth()];
+    status.textContent=`Simulazione ${currentMonth}: obiettivo cumulativo ${monthlyThreshold||'non definito'} set per tutti. Set Base 10 attivi solo dopo il primo set reale; chi ha 0 set resta a 0.`;
+  }
+  async function openBeta(){
+    ['publicPage','partialPage','bonusPage','adminPage','publicCalendarPage','playerAreaPage'].forEach(id=>$(id)?.classList.add('hidden'));
+    $('historyView')?.style.setProperty('display','none','important');
+    $('betaRankingPage')?.classList.remove('hidden');
+    $('betaRankingPage')?.style.removeProperty('display');
+    $('rplRankBetaBtn')?.classList.add('primary');
+    ['rplRankGeneralBtn','rplRankPartialBtn','rplRankBonusBtn'].forEach(id=>$(id)?.classList.remove('primary'));
+    $('betaRankingStatus').textContent='Aggiornamento dati dal database RPL…';
+    try{await loadRanking();renderBetaRanking();}
+    catch(e){$('betaRankingStatus').textContent='Errore nel calcolo Beta: '+(e?.message||e);}
+    window.scrollTo(0,0);
+  }
+  $('rplRankBetaBtn')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openBeta();},true);
+})();
+</script>
