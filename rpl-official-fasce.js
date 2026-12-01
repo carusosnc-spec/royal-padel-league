@@ -1,9 +1,38 @@
 /* RPL 11.2 — fasce ufficiali derivate esclusivamente dalla Classifica Generale */
 (function(){
   'use strict';
-  const COLORS={1:'#D6A52B',2:'#18C8F0',3:'#16B86A',4:'#A99BD8'};
   const POINTS={1:5,2:4,3:3,4:2};
+  const COLORS={1:'#D6A52B',2:'#18C8F0',3:'#16B86A',4:'#A99BD8'};
   let scheduled=false;
+
+  function captureInitialValues(){
+    (window.dbPlayers||[]).forEach(p=>{
+      if(!Object.prototype.hasOwnProperty.call(p,'__rplInitialFascia')){
+        p.__rplInitialFascia=p.fascia;
+        p.__rplInitialFasciaValue=p.fascia_value;
+      }
+    });
+  }
+
+  function restoreInitialValues(){
+    (window.dbPlayers||[]).forEach(p=>{
+      if(Object.prototype.hasOwnProperty.call(p,'__rplInitialFascia')){
+        p.fascia=p.__rplInitialFascia;
+        p.fascia_value=p.__rplInitialFasciaValue;
+      }
+    });
+  }
+
+  function applyDynamicValues(){
+    const map=window.__rplOfficialFasciaById||{};
+    captureInitialValues();
+    (window.dbPlayers||[]).forEach(p=>{
+      const official=map[String(p.id)];
+      if(!official)return;
+      p.fascia=official.fascia;
+      p.fascia_value=official.fascia_value;
+    });
+  }
 
   function readGeneralRanking(){
     const body=document.getElementById('ranking');
@@ -25,14 +54,14 @@
 
   function paint(){
     if(!readGeneralRanking())return;
+    applyDynamicValues();
     const map=window.__rplOfficialFasciaById;
     document.querySelectorAll('img[data-player-profile]').forEach(img=>{
       const f=map[String(img.getAttribute('data-player-profile'))]?.fascia;
       if(!f)return;
       img.classList.add('rpl-fascia-ring');
       img.dataset.fascia=String(f);
-      const row=img.closest('tr');
-      const badge=row?.querySelector('.fascia-badge');
+      const badge=img.closest('tr')?.querySelector('.fascia-badge');
       if(badge){
         badge.classList.remove('f1','f2','f3','f4');
         badge.classList.add('f'+f);
@@ -40,8 +69,7 @@
       }
     });
     const personal=document.getElementById('playerLogo');
-    const currentId=window.rplCurrentPlayerId;
-    const current=map[String(currentId)];
+    const current=map[String(window.rplCurrentPlayerId)];
     if(personal&&current){
       personal.classList.add('rpl-fascia-ring');
       personal.dataset.fascia=String(current.fascia);
@@ -61,6 +89,9 @@
         modal.style.boxShadow='0 0 0 3px '+COLORS[f]+'55';
       }
     }
+    const version=document.getElementById('rplVersionBadge');
+    if(version)version.textContent='RPL v.11.2';
+    document.documentElement.dataset.rplVersion='11.2';
   }
 
   function schedulePaint(){
@@ -69,10 +100,10 @@
     requestAnimationFrame(()=>{scheduled=false;paint();});
   }
 
-  const original=window.loadRanking;
-  if(typeof original==='function'&&!original.__rplOfficialFasce112){
+  const originalLoad=window.loadRanking;
+  if(typeof originalLoad==='function'&&!originalLoad.__rplOfficialFasce112){
     const wrapped=async function(){
-      const result=await original.apply(this,arguments);
+      const result=await originalLoad.apply(this,arguments);
       paint();
       return result;
     };
@@ -80,10 +111,22 @@
     window.loadRanking=wrapped;
   }
 
+  const originalSave=window.saveMatch;
+  if(typeof originalSave==='function'&&!originalSave.__rplOfficialFasce112){
+    const wrappedSave=async function(){
+      restoreInitialValues();
+      try{return await originalSave.apply(this,arguments);}
+      finally{applyDynamicValues();paint();}
+    };
+    wrappedSave.__rplOfficialFasce112=true;
+    window.saveMatch=wrappedSave;
+  }
+
   function start(){
+    captureInitialValues();
     paint();
-    const body=document.getElementById('ranking');
-    if(body)new MutationObserver(schedulePaint).observe(body,{childList:true,subtree:true,characterData:true});
+    const ranking=document.getElementById('ranking');
+    if(ranking)new MutationObserver(schedulePaint).observe(ranking,{childList:true,subtree:true,characterData:true});
     new MutationObserver(schedulePaint).observe(document.body,{childList:true,subtree:true});
     window.addEventListener('load',schedulePaint,{once:true});
     window.addEventListener('rpl:ranking-updated',schedulePaint);
