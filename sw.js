@@ -109,7 +109,7 @@ async function injectRoyalPay(response, requestUrl) {
       var social=document.querySelector('.rpl-social-links');
       if(!social)return false;
       var candidates=Array.from(document.querySelectorAll('button,a,[role="button"]'));
-      var legend=candidates.find(function(el){return /LEGGENDA\\s+FASCE/i.test((el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim())});
+      var legend=candidates.find(function(el){return /LEGGENDA\s+FASCE/i.test((el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim())});
       if(!legend)return false;
       if(legend===social || social.contains(legend))return true;
       legend.classList.add('rpl-legend-fasce-social');
