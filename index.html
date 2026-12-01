@@ -1373,6 +1373,35 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
 }
 </style>
 
+
+<style id="rpl-fip-landscape-layout-fix-v38">
+/* In landscape on phones, keep all FIP columns readable and swipe-scrollable. */
+@media (orientation:landscape) and (max-height:600px) {
+  #royalFipBetaPage .rpl-ranking-scroll {
+    display:block!important; width:100%!important; max-width:100%!important;
+    overflow-x:auto!important; overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch!important; touch-action:pan-x pan-y!important;
+    scrollbar-width:thin!important;
+  }
+  #royalFipBetaPage table {
+    width:100%!important; min-width:980px!important; max-width:none!important;
+    table-layout:auto!important; border-collapse:collapse!important;
+  }
+  #royalFipBetaPage th, #royalFipBetaPage td {
+    white-space:nowrap!important; padding:10px 12px!important;
+    vertical-align:middle!important;
+  }
+  #royalFipBetaPage th:nth-child(1), #royalFipBetaPage td:nth-child(1) {width:58px!important; min-width:58px!important}
+  #royalFipBetaPage th:nth-child(2), #royalFipBetaPage td:nth-child(2) {width:340px!important; min-width:340px!important}
+  #royalFipBetaPage th:nth-child(3), #royalFipBetaPage td:nth-child(3) {width:150px!important; min-width:150px!important}
+  #royalFipBetaPage th:nth-child(4), #royalFipBetaPage td:nth-child(4) {width:170px!important; min-width:170px!important; display:table-cell!important}
+  #royalFipBetaPage th:nth-child(5), #royalFipBetaPage td:nth-child(5) {width:190px!important; min-width:190px!important; display:table-cell!important}
+  #royalFipBetaPage .rpl-fip-player-wrap {min-width:0!important; flex-wrap:nowrap!important}
+  #royalFipBetaPage .rpl-fip-player-label {min-width:0!important; white-space:normal!important}
+  #royalFipBetaPage .rpl-fip-points-cell, #royalFipBetaPage .rpl-fip-points-move {white-space:nowrap!important}
+}
+</style>
+
 </head>
 <body><main>
 <header class="top" style="position:relative;background:linear-gradient(180deg,rgba(2,8,14,.94),rgba(6,18,31,.90));border:1px solid var(--line);border-radius:0 0 22px 22px;padding:18px 18px 20px;text-align:center;box-shadow:0 12px 45px rgba(0,0,0,.45)">
@@ -4270,7 +4299,7 @@ async function loadPublicCalendar(){
   // Direct hash navigation is handled by the final RPL navigation controller.
 })();
 </script>
-<div id="rplVersionBadge">RPL v.10</div>
+<div id="rplVersionBadge">RPL v.11.0</div>
 <script>window.addEventListener('hashchange',rplNormalizePublicNav);</script>
 
 <style id="rpl-v6552-nav-final">
@@ -4901,6 +4930,8 @@ function fmtDate(iso){const d=new Date(iso);return Number.isNaN(d.getTime())?'':
     const now=new Date();
     const week=(wr.data||[]).find(w=>new Date(w.opens_at)<=now&&now<new Date(w.closes_at));
     if(!week)return;
+    if(window.rplPlayerPollChannel){try{await sb.removeChannel(window.rplPlayerPollChannel)}catch(_){}}
+    window.rplPlayerPollChannel=sb.channel('rpl-player-poll-live-'+week.id).on('postgres_changes',{event:'*',schema:'public',table:'rpl_poll_votes',filter:'poll_week_id=eq.'+week.id},()=>{if(playerRow&&!card.classList.contains('hidden'))loadPlayerVoting().catch(console.error)}).subscribe();
 
     const or=await sb.from('rpl_poll_options').select('*').eq('poll_week_id',week.id).order('sort_order',{ascending:true});
     if(or.error){optionsBox.innerHTML='<div class="msg err">Errore caricamento votazione.</div>';card.classList.remove('hidden');return;}
@@ -4931,8 +4962,12 @@ function fmtDate(iso){const d=new Date(iso);return Number.isNaN(d.getTime())?'':
       const canVote=!full&&!already&&mine.length<maxVotes;
       const players=ov.map(v=>({
         name:playerById(v.player_id)?.name||'Giocatore',
+        fascia:playerById(v.player_id)?.fascia||'—',
+        fasciaValue:Number(playerById(v.player_id)?.fascia_value||0),
         votedAt:v.voted_at?new Date(v.voted_at).toLocaleString('it-IT',{timeZone:'Europe/Rome',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):''
       }));
+      const difficultyValues=players.map(v=>v.fasciaValue).filter(v=>v>0);
+      const liveDifficulty=difficultyValues.length?difficultyValues.reduce((a,b)=>a+b,0)/difficultyValues.length:null;
       const d=new Date(`${o.play_date}T${o.start_time||'00:00:00'}`);
       const dateLabel=d.toLocaleDateString('it-IT',{weekday:'short',day:'2-digit',month:'2-digit'}).toUpperCase();
       const time=o.start_time?` · ${String(o.start_time).slice(0,5)}`:''; const kind=o.start_time?'time':((o.label||'').includes('MATTINA')?'mattina':(o.label||'').includes('POMERIGGIO')?'pomeriggio':'sera'); const weather=await rplGetWeather(o.play_date,kind,o.start_time);
@@ -4941,7 +4976,7 @@ function fmtDate(iso){const d=new Date(iso);return Number.isNaN(d.getTime())?'':
         <div class="rpl-vote-meta">${escP(o.label||'Serata')}${escP(time)} · 👥 ${ov.length}/${o.max_players||4}</div>
         <div class="rpl-vote-court">📍 ${escP(o.court&&o.court!=="__TBD__"?o.court:"Campo non ancora definito")}</div>
         ${weather?`<div class="rpl-vote-weather"><button type="button" class="rpl-vote-weather-icon" data-weather-option="${o.id}" data-weather-date="${escP(o.play_date)}" data-weather-kind="${escP(kind)}" data-weather-time="${escP(o.start_time||'')}" aria-label="Approfondisci previsioni meteo" title="Tocca per approfondire il meteo">${weather.icon}</button><div><div class="rpl-vote-weather-temp">${weather.temp!=null?weather.temp+'°C':'—'} · ${escP(weather.label)}</div><div class="rpl-vote-weather-sub">Previsione Enna · Tocca l’icona per i dettagli</div></div></div><div class="rpl-vote-weather-detail" id="rplVoteWeatherDetail-${o.id}" hidden></div>`:''}
-        ${players.length?`<div class="rpl-vote-players">${players.map(v=>`<span class="rpl-vote-player"><span class="rpl-vote-player-name">${escP(v.name)}</span>${v.votedAt?`<small class="rpl-vote-player-time">${escP(v.votedAt)}</small>`:''}</span>`).join('')}</div>`:'<div class="rpl-vote-players"></div>'}
+        ${players.length?`<div class="rpl-vote-players">${players.map(v=>`<span class="rpl-vote-player"><span class="rpl-vote-player-name">${escP(v.name)} · Fascia ${escP(v.fascia)}</span>${v.votedAt?`<small class="rpl-vote-player-time">${escP(v.votedAt)}</small>`:''}</span>`).join('')}</div><div class="rpl-vote-live-coeff">${liveDifficulty!==null?`Coefficiente di difficoltà attuale: <b>${liveDifficulty.toFixed(2)}</b> · ${players.length}/4 giocatori`:'In attesa dei primi voti'}</div>`:'<div class="rpl-vote-players"></div><div class="rpl-vote-live-coeff">Coefficiente disponibile con i primi voti</div>'}
         ${already
           ? `<button type="button" class="rpl-vote-btn primary" data-vote-remove="${o.id}">✅ HAI VOTATO — TOGLI VOTO</button>`
           : `<button type="button" class="rpl-vote-btn ${canVote?'primary':''}" data-vote-option="${o.id}" ${canVote?'':'disabled'}>${full?'🟢 COMPLETA – 4/4':mine.length>=maxVotes?'🔒 VOTI UTILIZZATI':'🎾 VOTA'}</button>`}
@@ -5377,7 +5412,7 @@ function fmtDate(iso){const d=new Date(iso);return Number.isNaN(d.getTime())?'':
       box.innerHTML='💻 <strong>Desktop:</strong> consenti le notifiche quando richiesto dal browser.';
     }
   }
-  async function rplRegisterServiceWorker(version='10.0.4'){
+  async function rplRegisterServiceWorker(version='11.0.0'){
     if(!('serviceWorker' in navigator)) throw new Error('Questo browser non supporta il Service Worker.');
     return await navigator.serviceWorker.register('./sw.js?v='+version);
   }
@@ -5624,7 +5659,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
   .rpl-main-menu-btn span{display:inline-block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;overflow-wrap:normal!important;min-width:0!important;}
 }
 </style>
-<script id="rpl-v907-version">document.documentElement.dataset.rplVersion="10";</script>
+<script id="rpl-v907-version">document.documentElement.dataset.rplVersion="11.0";</script>
 
 <style id="rpl-v907-player-matches-photo-fix">
 .rpl-player-match-month{margin:10px 0}.rpl-player-month-btn{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:#0b1825!important;color:#fff!important;border:1px solid rgba(231,185,78,.35)!important;border-radius:12px;padding:11px 13px;font-weight:900}.rpl-player-month-btn small{color:#aebdcb;font-weight:700}.rpl-player-month-list{display:grid;gap:7px;margin-top:7px}.rpl-player-match-detail{background:#07121e;border:1px solid rgba(255,255,255,.09);border-radius:12px;overflow:hidden}.rpl-player-match-detail summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:11px 12px;color:#fff}.rpl-player-match-detail summary::-webkit-details-marker{display:none}.rpl-player-match-detail summary small{display:block;color:#9da8b4;margin-top:3px}.rpl-player-match-body{padding:10px 12px;border-top:1px solid rgba(255,255,255,.08)}.rpl-player-match-teams{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:7px}.rpl-player-match-teams>div:first-child,.rpl-player-match-teams>div:last-child{display:grid;gap:5px}.rpl-match-vs{text-align:center;color:#ffd86a;font-weight:900}.rpl-player-match-set{display:flex;justify-content:space-between;padding:7px 9px;border:1px solid rgba(231,185,78,.15);border-radius:8px;background:rgba(255,255,255,.025)}.rpl-player-match-sets{display:grid;gap:5px;margin-top:9px}.rpl-match-award{margin-top:7px;color:#ffd86a;font-weight:800;font-size:12px}.rpl-profile-click{cursor:pointer;touch-action:manipulation}.rpl-profile-click:hover{filter:brightness(1.08)}.rpl-cal-player,.rpl-public-cal-mini-logo{cursor:pointer;touch-action:manipulation}@media(max-width:600px){.rpl-player-match-teams{grid-template-columns:1fr 24px 1fr}.rpl-player-match-detail summary{font-size:12px}.rpl-player-match-body{padding:8px}.rpl-player-month-btn{font-size:12px}}
@@ -5650,7 +5685,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
 .rpl-profile-photo-wrap.has-photo .rpl-profile-photo-placeholder{display:none}
 @media(max-width:600px){.rpl-profile-photo-wrap{width:96px;height:96px;flex-basis:96px}}
 </style>
-<script id="rpl-v915-version">document.documentElement.dataset.rplVersion="10";</script>
+<script id="rpl-v915-version">document.documentElement.dataset.rplVersion="11.0";</script>
 
 
 <style id="rpl-v916-regolamento-carousel-fix">
@@ -5681,7 +5716,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
 @media(max-width:600px){.rpl-chat-layout{grid-template-columns:minmax(0,1fr)}.rpl-chat-rooms{max-height:145px}.rpl-chat-media{max-height:220px}.rpl-chat-media-tools button,.rpl-chat-media-tools label{flex:0 0 34px}}
 
 </style>
-<script id="rpl-v916-version">document.documentElement.dataset.rplVersion="10";</script>
+<script id="rpl-v916-version">document.documentElement.dataset.rplVersion="11.0";</script>
 
 
 <script id="rpl-messaging-v9120-script">
@@ -6119,7 +6154,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
   else if(!openPlayerArea())setTimeout(openPlayerArea,250);
 })();
 </script>
-<script id="rpl-v9128-version">document.documentElement.dataset.rplVersion="10";const rplVBadge=document.getElementById("rplVersionBadge");if(rplVBadge)rplVBadge.textContent="RPL v.10";</script>
+<script id="rpl-v1100-version">document.documentElement.dataset.rplVersion="11.0";const rplVBadge=document.getElementById("rplVersionBadge");if(rplVBadge)rplVBadge.textContent="RPL v.11.0";</script>
 <script src="./pair-stats.js?v=2"></script>
 
 <script id="rpl-v9135-dashboard-reorder">
@@ -6425,7 +6460,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
      ranked.slice(i,j).forEach(q=>{
       const player=playerMap.get(q.id);if(!player||player.is_guest===true)return;
       if(!results.has(q.id))results.set(q.id,{player,all:[]});
-      results.get(q.id).all.push({points,difficulty,date:m.played_at});
+      results.get(q.id).all.push({points,difficulty,date:m.played_at,matchId:m.id,participants:participants.map(x=>({id:String(x.player_id),player:playerMap.get(String(x.player_id))?.name||'Giocatore'})),sets:st.map(x=>({a1:String(x.pair_a_player_1),a2:String(x.pair_a_player_2),b1:String(x.pair_b_player_1),b2:String(x.pair_b_player_2),ga:Number(x.games_a)||0,gb:Number(x.games_b)||0}))});
      });
      i=j;
     }
@@ -6433,7 +6468,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
    return [...results.values()].map(x=>{
     const sorted=x.all.slice().sort((a,b)=>b.points-a.points);
     const best=sorted.slice(0,10),total=best.reduce((a,b)=>a+b.points,0);
-    return {player:x.player,total,count:best.length,played:x.all.length,avg:best.length?best.reduce((a,b)=>a+b.difficulty,0)/best.length:0};
+    return {player:x.player,total,count:best.length,played:x.all.length,avg:best.length?best.reduce((a,b)=>a+b.difficulty,0)/best.length:0,results:sorted.map((v,i)=>({...v,inBestTen:i<10}))};
    }).sort((a,b)=>b.total-a.total||a.player.name.localeCompare(b.player.name,'it'));
   }
   const rows=buildRanking(matches);
@@ -6451,9 +6486,25 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
    const deltaClass=delta>0.0001?'up':delta< -0.0001?'down':'same';
    const logo=typeof logoFile==='function'?logoFile(r.player.name):'';
    const profileAction=Number.isFinite(Number(r.player.id))?`onclick="openRplPlayerProfile(${Number(r.player.id)});event.stopPropagation()"`:''; 
-   return `<tr><td class="rpl-fip-rank-cell"><b>${rank}</b>${rankHtml}</td><td class="rpl-fip-player-cell"><div class="rpl-fip-player-wrap"><img class="rpl-fip-player-logo" src="${esc(logo)}" alt="${esc(r.player.name)}" data-player-profile="${esc(r.player.id)}" ${profileAction}><div class="rpl-fip-player-label"><div class="rpl-fip-name-score"><b>${esc(r.player.name)}</b><span class="rpl-fip-inline-points">${r.total.toFixed(2)} pt</span><span class="rpl-fip-points-move rpl-fip-inline-delta ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</span></div>${r.player.nickname?`<div class="muted rpl-fip-player-nick">${esc(r.player.nickname)}</div>`:''}</div></div></td><td class="rpl-fip-points-cell"><b>${r.total.toFixed(2)}</b><div class="rpl-fip-points-move ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</div></td><td class="rpl-fip-results-cell">${r.count}${r.played>10?` <span class="muted">(${r.played} tot.)</span>`:''}</td><td class="rpl-fip-average-cell">${r.avg.toFixed(2)}</td></tr>`;
+   return `<tr><td class="rpl-fip-rank-cell"><b>${rank}</b>${rankHtml}</td><td class="rpl-fip-player-cell"><div class="rpl-fip-player-wrap"><img class="rpl-fip-player-logo" src="${esc(logo)}" alt="${esc(r.player.name)}" data-player-profile="${esc(r.player.id)}" ${profileAction}><div class="rpl-fip-player-label"><div class="rpl-fip-name-score"><b>${esc(r.player.name)}</b><button type="button" class="rpl-fip-inline-points rpl-fip-score-open" data-fip-player="${esc(r.player.id)}" aria-label="Apri dettaglio punti di ${esc(r.player.name)}">${r.total.toFixed(2)} pt</button><span class="rpl-fip-points-move rpl-fip-inline-delta ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</span></div>${r.player.nickname?`<div class="muted rpl-fip-player-nick">${esc(r.player.nickname)}</div>`:''}</div></div></td><td class="rpl-fip-points-cell"><button type="button" class="rpl-fip-score-open" data-fip-player="${esc(r.player.id)}">${r.total.toFixed(2)}</button><div class="rpl-fip-points-move ${deltaClass}" title="Variazione rispetto alla classifica prima dell'ultima partita confermata">${deltaLabel}</div></td><td class="rpl-fip-results-cell">${r.count}${r.played>10?` <span class="muted">(${r.played} tot.)</span>`:''}</td><td class="rpl-fip-average-cell">${r.avg.toFixed(2)}</td></tr>`;
   }).join('');
   status.textContent=`${matches.length} partite confermate analizzate • ${rows.length} giocatori classificati • migliori 10 risultati per giocatore. Variazioni rispetto a prima dell'ultima partita confermata.`;
+  window.rplFipBetaDetails=new Map(rows.map(r=>[String(r.player.id),r]));
+  let modal=$('rplFipPlayerBreakdown');
+  if(!modal){modal=document.createElement('div');modal.id='rplFipPlayerBreakdown';modal.className='rpl-fip-breakdown-modal';modal.innerHTML='<div class="rpl-fip-breakdown-panel" role="dialog" aria-modal="true"><div class="rpl-fip-breakdown-head"><div><div class="muted">ROYAL FIP RANKING · BETA</div><h3 id="rplFipBreakdownTitle">Dettaglio punti</h3></div><button type="button" data-fip-close aria-label="Chiudi">×</button></div><div id="rplFipBreakdownBody"></div></div>';document.body.appendChild(modal);
+   modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-fip-close]'))modal.classList.remove('open');const row=e.target.closest('[data-fip-match]');if(row){const detail=modal.querySelector('#rplFipMatchDetail-'+CSS.escape(row.dataset.fipMatch));if(detail)detail.hidden=!detail.hidden;}});
+  }
+  body.querySelectorAll('[data-fip-player]').forEach(btn=>btn.addEventListener('click',()=>{
+    const r=window.rplFipBetaDetails.get(String(btn.dataset.fipPlayer));if(!r)return;
+    $('rplFipBreakdownTitle').textContent=`${r.player.name} · ${r.total.toFixed(2)} punti`;
+    const sorted=r.results||[];
+    $('rplFipBreakdownBody').innerHTML=`<div class="rpl-fip-breakdown-summary"><b>${r.count} risultati conteggiati</b> · ${r.played-r.count} risultati esclusi · Totale ${r.total.toFixed(2)} pt</div>`+sorted.map((v,i)=>{
+      const date=new Date(v.date),dateText=isNaN(date)?String(v.date):date.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'});
+      const names=v.participants.map(x=>x.player);const sets=v.sets.map((x,j)=>{const a=v.participants.find(p=>p.id===x.a1)?.player||'Giocatore',b=v.participants.find(p=>p.id===x.a2)?.player||'Giocatore',c=v.participants.find(p=>p.id===x.b1)?.player||'Giocatore',d=v.participants.find(p=>p.id===x.b2)?.player||'Giocatore';return `<div class="rpl-fip-match-set"><span>SET ${j+1}: ${esc(a)} + ${esc(b)}</span><b>${x.ga}-${x.gb}</b><span>${esc(c)} + ${esc(d)}</span></div>`}).join('');
+      return `<div class="rpl-fip-match-entry ${v.inBestTen?'best-ten':'outside-best'}"><button type="button" data-fip-match="${esc(v.matchId)}"><span class="rpl-fip-match-rank">${v.inBestTen?'⭐ TOP 10':'—'}</span><span class="rpl-fip-match-info"><b>${dateText}</b><small>${names.map(esc).join(' · ')}</small></span><strong>+${v.points.toFixed(2)} pt</strong><span>⌄</span></button><div class="rpl-fip-match-expanded" id="rplFipMatchDetail-${esc(v.matchId)}" hidden><div class="rpl-fip-match-difficulty">Coefficiente di difficoltà: ${v.difficulty.toFixed(2)} · ${v.points.toFixed(2)} punti assegnati</div>${sets||'<div class="muted">Dettaglio set non disponibile.</div>'}</div></div>`;
+    }).join('');
+    modal.classList.add('open');
+  }));
  }
  function open(){
   ['publicPage','partialPage','bonusPage','adminPage','publicCalendarPage','playerAreaPage','betaRankingPage','historyView'].forEach(id=>$(id)?.classList.add('hidden'));
@@ -6507,6 +6558,22 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
 })();
 </script>
 
+<style id="rpl-v1100-fip-details-css">
+.rpl-fip-score-open{border:0;background:transparent;color:#f5d77b;font:inherit;font-weight:900;cursor:pointer;padding:0;text-align:left}
+.rpl-fip-breakdown-modal{display:none;position:fixed;inset:0;z-index:100050;background:rgba(0,0,0,.78);padding:16px;align-items:center;justify-content:center}
+.rpl-fip-breakdown-modal.open{display:flex}
+.rpl-fip-breakdown-panel{width:min(760px,100%);max-height:88vh;overflow:auto;background:#081827;border:1px solid rgba(231,185,78,.55);border-radius:16px;padding:16px;color:#f5f7fb;box-shadow:0 20px 70px #0009}
+.rpl-fip-breakdown-head{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-16px;background:#081827;padding:3px 0 12px;z-index:2;border-bottom:1px solid #ffffff20}
+.rpl-fip-breakdown-head h3{margin:4px 0;font-size:19px}.rpl-fip-breakdown-head button{font-size:28px;border:0;background:transparent;color:white;cursor:pointer}
+.rpl-fip-breakdown-summary{padding:10px 0;color:#bdc9d6;font-size:13px}
+.rpl-fip-match-entry{border:1px solid #ffffff18;border-radius:10px;margin:7px 0;overflow:hidden}.rpl-fip-match-entry.best-ten{border-color:rgba(231,185,78,.55);background:rgba(231,185,78,.07)}
+.rpl-fip-match-entry>button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px;background:transparent;color:#fff;border:0;cursor:pointer}
+.rpl-fip-match-rank{font-size:10px;font-weight:900;color:#f5d77b;min-width:55px}.rpl-fip-match-info{display:grid;gap:3px;flex:1;min-width:0}.rpl-fip-match-info small{color:#aebccc;overflow-wrap:anywhere}.rpl-fip-match-entry>button strong{white-space:nowrap;color:#f5d77b}
+.rpl-fip-match-expanded{padding:10px;border-top:1px solid #ffffff18}.rpl-fip-match-difficulty{font-size:12px;color:#f5d77b;margin-bottom:8px}.rpl-fip-match-set{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #ffffff12;font-size:11px}.rpl-fip-match-set span:last-child{text-align:right}
+.rpl-vote-live-coeff{margin-top:7px;padding:6px 8px;border-radius:8px;background:rgba(231,185,78,.09);color:#f5d77b;font-size:11px;font-weight:700}
+@media(max-width:600px){.rpl-fip-breakdown-modal{padding:8px}.rpl-fip-breakdown-panel{padding:12px;max-height:92vh}.rpl-fip-match-entry>button{gap:6px;padding:9px 7px}.rpl-fip-match-rank{min-width:48px;font-size:9px}.rpl-fip-match-set{font-size:10px}}
+</style>
+
 </body></html>
 <script id="rpl-beta-ranking-controller-v1">
 (function(){
@@ -6519,7 +6586,21 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
     // Soglia cumulativa uguale per tutti e legata al mese corrente:
     // settembre 5, ottobre 15, novembre 25, dicembre 35,
     // gennaio 45, febbraio 55, da marzo 65.
-    const monthlyThreshold=minSetsForCurrentMonthClose();
+    // La compensazione dei set mancanti si sblocca solo alla mezzanotte
+    // successiva all'ultimo giorno del mese: durante dicembre resta la soglia di novembre.
+    const monthlyThreshold=(()=>{
+      const now=new Date();
+      const releases=[
+        [new Date(2026,8,30,23,59,59,999),5],
+        [new Date(2026,9,31,23,59,59,999),15],
+        [new Date(2026,10,30,23,59,59,999),25],
+        [new Date(2026,11,31,23,59,59,999),35],
+        [new Date(2027,0,31,23,59,59,999),45],
+        [new Date(2027,1,28,23,59,59,999),55],
+        [new Date(2027,2,31,23,59,59,999),65]
+      ];
+      let value=null; releases.forEach(([at,n])=>{if(now>at)value=n;}); return value;
+    })();
     const rows=stats.map(s=>{
       const realBase=s.sets>0?((s.pt+s.games*.30+s.sets*.10)/s.sets)*10:0;
       // I set Base 10 si attivano solo dopo il primo set reale.
