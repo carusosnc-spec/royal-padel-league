@@ -1424,6 +1424,7 @@ header.top>div:first-child img{width:136px!important;height:136px!important;max-
   <div class="rpl-top-right-stack">
     <button id="rplRegolamentoBtn" type="button" aria-label="Apri regolamento">📜 Regolamento</button>
     <button id="rplAlboOroBtn" type="button" aria-label="Apri Albo d’Oro">🏆 ALBO D’ORO</button>
+    <button id="rplFasciaLegendBtn" type="button" aria-label="Apri legenda delle fasce">🎨 LEGENDA FASCE</button>
   </div>
 </div>
 </header>
@@ -4299,7 +4300,7 @@ async function loadPublicCalendar(){
   // Direct hash navigation is handled by the final RPL navigation controller.
 })();
 </script>
-<div id="rplVersionBadge">RPL v.11.0</div>
+<div id="rplVersionBadge">RPL v.11.1</div>
 <script>window.addEventListener('hashchange',rplNormalizePublicNav);</script>
 
 <style id="rpl-v6552-nav-final">
@@ -5022,7 +5023,7 @@ function fmtDate(iso){const d=new Date(iso);return Number.isNaN(d.getTime())?'':
     playerUser=data.user;
     const r=await sb.from('player_accounts').select('*').eq('user_id',playerUser.id).maybeSingle();
     if(r.error||!r.data){q('playerLoginCard')?.classList.remove('hidden');q('playerDashboard')?.classList.add('hidden');q('playerLoginMsg').textContent='Account non ancora collegato a un giocatore RPL.';return;}
-    playerAccount=r.data;playerRow=playerById(playerAccount.player_id);
+    playerAccount=r.data;playerRow=playerById(playerAccount.player_id);window.rplCurrentPlayerId=playerAccount.player_id;
     if(!playerRow){q('playerLoginCard')?.classList.remove('hidden');q('playerDashboard')?.classList.add('hidden');q('playerLoginMsg').textContent='Giocatore non trovato.';return;}
     q('playerDashboard')?.classList.remove('hidden');
     rplApplySavedSecurityState('player');
@@ -6154,7 +6155,7 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
   else if(!openPlayerArea())setTimeout(openPlayerArea,250);
 })();
 </script>
-<script id="rpl-v1100-version">document.documentElement.dataset.rplVersion="11.0";const rplVBadge=document.getElementById("rplVersionBadge");if(rplVBadge)rplVBadge.textContent="RPL v.11.0";</script>
+<script id="rpl-v111-version">document.documentElement.dataset.rplVersion="11.1";const rplVBadge=document.getElementById("rplVersionBadge");if(rplVBadge)rplVBadge.textContent="RPL v.11.1";</script>
 <script src="./pair-stats.js?v=2"></script>
 
 <script id="rpl-v9135-dashboard-reorder">
@@ -6574,6 +6575,52 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
 @media(max-width:600px){.rpl-fip-breakdown-modal{padding:8px}.rpl-fip-breakdown-panel{padding:12px;max-height:92vh}.rpl-fip-match-entry>button{gap:6px;padding:9px 7px}.rpl-fip-match-rank{min-width:48px;font-size:9px}.rpl-fip-match-set{font-size:10px}}
 </style>
 
+
+<style id="rpl-v111-fascia-legend-and-rings">
+:root{--rpl-f1:#D6A52B;--rpl-f2:#18C8F0;--rpl-f3:#16B86A;--rpl-f4:#A99BD8}
+.rpl-fascia-ring{outline:3px solid var(--rpl-fascia-color,#D6A52B)!important;outline-offset:2px!important;box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 10px color-mix(in srgb,var(--rpl-fascia-color,#D6A52B) 35%,transparent)!important}
+.rpl-fascia-ring[data-fascia="1"],.rpl-fascia-ring.f1{--rpl-fascia-color:var(--rpl-f1)}
+.rpl-fascia-ring[data-fascia="2"],.rpl-fascia-ring.f2{--rpl-fascia-color:var(--rpl-f2)}
+.rpl-fascia-ring[data-fascia="3"],.rpl-fascia-ring.f3{--rpl-fascia-color:var(--rpl-f3)}
+.rpl-fascia-ring[data-fascia="4"],.rpl-fascia-ring.f4{--rpl-fascia-color:var(--rpl-f4)}
+#rplFasciaLegendBtn{border:1px solid #9aacc0!important;background:linear-gradient(180deg,#edf3f8,#cbd6e2)!important;color:#142536!important;font-weight:950!important;letter-spacing:.035em;padding:6px 10px!important;border-radius:9px;box-shadow:0 3px 10px rgba(0,0,0,.15);cursor:pointer}
+.rpl-fascia-legend-overlay{position:fixed;inset:0;z-index:220000;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:14px}
+.rpl-fascia-legend-overlay.open{display:flex}
+.rpl-fascia-legend-panel{width:min(650px,100%);max-height:90dvh;overflow:auto;background:linear-gradient(155deg,#10263a,#06121f);border:1px solid rgba(231,185,78,.6);border-radius:17px;padding:18px;color:#f5f7fb;box-shadow:0 20px 70px #000b}
+.rpl-fascia-legend-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.rpl-fascia-legend-head h2{font-size:21px;color:#ffd86a;margin:0}.rpl-fascia-legend-head button{font-size:26px;border:0;background:transparent;color:#fff;cursor:pointer}
+.rpl-fascia-legend-row{display:grid;grid-template-columns:58px 105px 1fr;gap:12px;align-items:center;padding:13px 4px;border-top:1px solid #ffffff20}.rpl-fascia-legend-ring{width:34px;height:34px;border-radius:50%;border:4px solid var(--ring);box-shadow:0 0 0 2px #0008}.rpl-fascia-legend-row b{color:#fff}.rpl-fascia-legend-row p{margin:0;color:#c5d0dc;font-size:13px;line-height:1.4}
+.rpl-beta-move{display:block;font-size:10px;font-weight:900;line-height:1.2;margin-top:3px;white-space:nowrap}.rpl-beta-move.up,.rpl-points-move.up{color:#39d98a}.rpl-beta-move.down,.rpl-points-move.down{color:#ff5c66}.rpl-beta-move.same,.rpl-beta-move.new{color:#aeb8c4}
+@media(max-width:600px){.rpl-fascia-legend-panel{padding:13px}.rpl-fascia-legend-row{grid-template-columns:42px 88px 1fr;gap:8px}.rpl-fascia-legend-row p{font-size:11px}}
+</style>
+<script src="./rpl-ranking-movement.js"></script>
+<script id="rpl-v111-fascia-global-and-legend">
+(function(){
+ const colors={1:'#D6A52B',2:'#18C8F0',3:'#16B86A',4:'#A99BD8'};
+ function fasciaOf(id){
+   const list=Array.isArray(window.dbPlayers)?window.dbPlayers:[];
+   const p=list.find(x=>String(x.id)===String(id));
+   const raw=String(p?.fascia??'4');const m=raw.match(/[1-4]/);return m?m[0]:'4';
+ }
+ function paint(root=document){
+   root.querySelectorAll('img[data-player-profile]').forEach(img=>{
+     const f=fasciaOf(img.getAttribute('data-player-profile'));
+     img.classList.add('rpl-fascia-ring');img.dataset.fascia=f;
+   });
+   const personal=document.getElementById('playerLogo');
+   if(personal&&window.rplCurrentPlayerId){const f=fasciaOf(window.rplCurrentPlayerId);personal.classList.add('rpl-fascia-ring');personal.dataset.fascia=f;const wrap=personal.closest('.rpl-player-logo-box');if(wrap){wrap.style.borderColor=colors[f];wrap.style.boxShadow=`0 0 0 2px ${colors[f]}55,0 8px 22px rgba(0,0,0,.28)`;}}
+   const modal=document.querySelector('.rpl-profile-modal-logo');
+   if(modal){const title=modal.parentElement?.querySelector('.rpl-profile-modal-title')?.textContent;const p=(window.dbPlayers||[]).find(x=>x.name===title);if(p){const f=fasciaOf(p.id);modal.style.borderColor=colors[f];modal.style.boxShadow=`0 0 0 3px ${colors[f]}55`;}}
+ }
+ function installLegend(){
+   let overlay=document.getElementById('rplFasciaLegendOverlay');
+   if(!overlay){overlay=document.createElement('div');overlay.id='rplFasciaLegendOverlay';overlay.className='rpl-fascia-legend-overlay';overlay.innerHTML=`<div class="rpl-fascia-legend-panel" role="dialog" aria-modal="true" aria-label="Legenda fasce"><div class="rpl-fascia-legend-head"><h2>🎨 LEGENDA FASCE</h2><button type="button" data-close aria-label="Chiudi">×</button></div><div class="rpl-fascia-legend-row"><div class="rpl-fascia-legend-ring" style="--ring:#D6A52B"></div><b>1ª FASCIA</b><p><strong>Oro / Ambra caldo</strong><br>Top 4 · Comunica subito élite, vetta e prestigio.</p></div><div class="rpl-fascia-legend-row"><div class="rpl-fascia-legend-ring" style="--ring:#18C8F0"></div><b>2ª FASCIA</b><p><strong>Azzurro / Cyan elettrico</strong><br>Fascia alta / medio-alta · Energia, dinamismo e competitività.</p></div><div class="rpl-fascia-legend-row"><div class="rpl-fascia-legend-ring" style="--ring:#16B86A"></div><b>3ª FASCIA</b><p><strong>Smeraldo / Verde brillante</strong><br>Fascia media · Crescita, margine e competitività.</p></div><div class="rpl-fascia-legend-row"><div class="rpl-fascia-legend-ring" style="--ring:#A99BD8"></div><b>4ª FASCIA</b><p><strong>Viola / Indaco chiaro</strong><br>Fascia base · Chiude la scala in modo ordinato e resta leggibile sullo sfondo scuro.</p></div><p style="font-size:11px;color:#9eafbf;margin:12px 0 0">Il bordo del logo segue la fascia attuale del giocatore e si aggiorna nelle classifiche e nei profili.</p></div>`;document.body.appendChild(overlay);overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-close]'))overlay.classList.remove('open')});}
+   const btn=document.getElementById('rplFasciaLegendBtn');if(btn&&!btn.dataset.bound){btn.dataset.bound='1';btn.addEventListener('click',()=>overlay.classList.add('open'));}
+ }
+ function start(){installLegend();paint();const mo=new MutationObserver(()=>paint());mo.observe(document.body,{childList:true,subtree:true});window.addEventListener('load',()=>paint(),{once:true});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+
 </body></html>
 <script id="rpl-beta-ranking-controller-v1">
 (function(){
@@ -6616,12 +6663,27 @@ label{color:#cbd5e1!important}.muted{color:#aebdcb!important}
       return {...s,realBase,threshold,missing,stabilizedBase,realPct,bonusPct,betaTotal};
     }).sort((a,b)=>b.betaTotal-a.betaTotal||b.stabilizedBase-a.stabilizedBase||b.sets-a.sets||a.name.localeCompare(b.name,'it'));
 
-    body.innerHTML=rows.map((s,i)=>`<tr class="${i<3?'rpl-podium-'+(i+1):''}">
-      <td><b>${i+1}</b></td>
-      <td><div style="display:flex;align-items:center;gap:9px"><img src="${logoFile(s.name)}" alt="${s.name}" data-player-profile="${s.id}" onclick="openRplPlayerProfile(${s.id});event.stopPropagation()" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid #60a5fa;background:#07121e;cursor:pointer"><div><b class="rpl-ranking-player-name">${s.name}</b><br><span class="rpl-ranking-player-nick">${s.nick||''}</span></div></div></td>
-      <td><b style="color:#bfdbfe;font-size:16px">${s.betaTotal.toFixed(2)}</b></td>
+    let previousSnapshot={};
+    try{previousSnapshot=JSON.parse(localStorage.getItem('rpl_beta_test_snapshot_v111')||'{}')||{};}catch(_){}
+    const currentSnapshot={};
+    rows.forEach((s,i)=>{currentSnapshot[String(s.id)]={rank:i+1,points:s.betaTotal};});
+    body.innerHTML=rows.map((s,i)=>{
+      const prev=previousSnapshot[String(s.id)], rank=i+1;
+      let rankMove='<span class="rpl-beta-move same">＝</span>';
+      if(!prev)rankMove='<span class="rpl-beta-move new">NEW</span>';
+      else if(prev.rank>rank)rankMove=`<span class="rpl-beta-move up">▲ ${prev.rank-rank}</span>`;
+      else if(prev.rank<rank)rankMove=`<span class="rpl-beta-move down">▼ ${rank-prev.rank}</span>`;
+      const delta=prev? s.betaTotal-Number(prev.points||0):0;
+      const deltaLabel=!prev?'—':delta>0.0001?'▲ +'+delta.toFixed(2).replace('.',','):delta< -0.0001?'▼ '+delta.toFixed(2).replace('.',','):'＝ 0,00';
+      const deltaClass=!prev?'same':delta>0.0001?'up':delta< -0.0001?'down':'same';
+      return `<tr class="${i<3?'rpl-podium-'+(i+1):''}">
+      <td><b>${rank}</b>${rankMove}</td>
+      <td><div style="display:flex;align-items:center;gap:9px"><img src="${logoFile(s.name)}" alt="${s.name}" data-player-profile="${s.id}" onclick="openRplPlayerProfile(${s.id});event.stopPropagation()" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid #60a5fa;background:#07121e;cursor:pointer" data-fascia="${String(s.fascia||4).replace(/[^1-4]/g,'')||4}"><div><b class="rpl-ranking-player-name">${s.name}</b><br><span class="rpl-ranking-player-nick">${s.nick||''}</span></div></div></td>
+      <td><b style="color:#bfdbfe;font-size:16px">${s.betaTotal.toFixed(2)}</b><span class="rpl-points-move ${deltaClass}">${deltaLabel}</span></td>
       <td>${s.sets}</td><td>${s.missing}</td><td style="white-space:nowrap">${s.threshold>0?`${s.realPct.toFixed(0)}% ${s.realPct>=60?'✓':'⚠'}`:'—'}</td><td>${s.realBase.toFixed(2)}</td><td><b>${s.stabilizedBase.toFixed(2)}</b></td><td>${s.mvp}</td><td>${s.imb}</td>
-    </tr>`).join('');
+    </tr>`;
+    }).join('');
+    try{localStorage.setItem('rpl_beta_test_snapshot_v111',JSON.stringify(currentSnapshot));}catch(_){}
     const monthNames=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
     const currentMonth=monthNames[new Date().getMonth()];
     status.textContent=`Simulazione ${currentMonth}: obiettivo cumulativo ${monthlyThreshold||'non definito'} set per tutti. Set Base 10 attivi solo dopo il primo set reale; chi ha 0 set resta a 0.`;

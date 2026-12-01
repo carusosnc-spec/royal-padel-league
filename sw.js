@@ -1,5 +1,5 @@
 // RPL release v.10 — campi chiari modulo votazioni — ripristino frecce classifica basate sulle partite
-const CACHE_NAME = "rpl-v39";
+const CACHE_NAME = "rpl-v40";
 const APP_SHELL = ["./", "./index.html", "./apple-touch-icon.png", "./favicon-32x32.png", "./manifest.webmanifest", "./rpl-header-bg.webp", "./rpl-vote-alert.js", "./royal-pay.js", "./rpl-ranking-evolution.js", "./rpl-last-sets.js", "./rpl-ranking-movement.js", "./rpl-player-logos.js", "./rpl-db-timestamp.js", "./rpl-offline-cache.js", "./paolo-cavallaro.webp"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(async c => {
@@ -25,10 +25,10 @@ self.addEventListener("activate", event => {
     await Promise.all(keys.filter(k => k.startsWith("rpl-v") && k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
 
-    // Migrazione una tantum rpl-v38: dopo aver precaricato il nuovo app shell,
+    // Migrazione una tantum rpl-v40: dopo aver precaricato il nuovo app shell,
     // ricarica le finestre RPL già aperte così passano subito ai file aggiornati.
     // Questo blocco viene eseguito solo all'attivazione di questa release.
-    if (CACHE_NAME === "rpl-v39") {
+    if (CACHE_NAME === "rpl-v40") {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       await Promise.all(windows
         .filter(client => client.url.startsWith(self.registration.scope))
