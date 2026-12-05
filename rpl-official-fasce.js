@@ -157,8 +157,14 @@
   if(typeof originalDownloadDistinta==='function'&&!originalDownloadDistinta.__rplDifficulty115){
     const wrappedDownloadDistinta=async function(){
       window.__rplPreparingDistinta=true;window.__rplCurrentDifficulty=null;
-      try{return await originalDownloadDistinta.apply(this,arguments);}
-      finally{window.__rplPreparingDistinta=false;}
+      try{
+        if(typeof window.calculateStandingsBefore==='function'){
+          const rows=await window.calculateStandingsBefore(new Date().toISOString());
+          const fresh={};(rows||[]).forEach(p=>{fresh[String(p.id)]={rank:p.rank,fascia:p.fascia,fascia_value:p.fascia_value};});
+          if(Object.keys(fresh).length){window.__rplOfficialFasciaById=fresh;applyDynamicValues();}
+        }
+        return await originalDownloadDistinta.apply(this,arguments);
+      }finally{window.__rplPreparingDistinta=false;}
     };
     wrappedDownloadDistinta.__rplDifficulty115=true;window.downloadDistintaPDF=wrappedDownloadDistinta;
   }
