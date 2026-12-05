@@ -1,5 +1,5 @@
-// RPL release v.11.4 — legenda fasce statica sotto i social
-const CACHE_NAME = "rpl-v44";
+// RPL release v.11.5 — fasce dinamiche live e coefficiente PDF
+const CACHE_NAME = "rpl-v45";
 const APP_SHELL = ["./", "./index.html", "./apple-touch-icon.png", "./favicon-32x32.png", "./manifest.webmanifest", "./rpl-header-bg.webp", "./rpl-vote-alert.js", "./royal-pay.js", "./rpl-ranking-evolution.js", "./rpl-last-sets.js", "./rpl-ranking-movement.js", "./rpl-player-logos.js", "./rpl-official-fasce.js", "./rpl-db-timestamp.js", "./rpl-offline-cache.js", "./rpl-fip-podium.js", "./paolo-cavallaro.webp"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(async c => {
@@ -22,7 +22,7 @@ self.addEventListener("activate", event => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k.startsWith("rpl-v") && k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
-    if (CACHE_NAME === "rpl-v44") {
+    if (CACHE_NAME === "rpl-v45") {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       await Promise.all(windows
         .filter(client => client.url.startsWith(self.registration.scope))
@@ -87,7 +87,7 @@ async function injectRoyalPay(response, requestUrl) {
     ['rpl-ranking-movement.js', '<script src="./rpl-ranking-movement.js?v=10" defer></script>'],
     ['rpl-vote-alert.js', '<script src="./rpl-vote-alert.js?v=1" defer></script>'],
     ['rpl-player-logos.js', '<script src="./rpl-player-logos.js?v=1" defer></script>'],
-    ['rpl-official-fasce.js', '<script src="./rpl-official-fasce.js?v=11.2" defer></script>'],
+    ['rpl-official-fasce.js', '<script src="./rpl-official-fasce.js?v=11.5" defer></script>'],
     ['rpl-db-timestamp.js', '<script src="./rpl-db-timestamp.js?v=2" defer></script>'],
     ['rpl-fip-podium.js', '<script src="./rpl-fip-podium.js?v=1" defer></script>']
   ];
