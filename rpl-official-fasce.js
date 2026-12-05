@@ -46,7 +46,7 @@
       const playerName=img.getAttribute('data-player-name');
       const player=profileId?null:(window.dbPlayers||[]).find(p=>String(p.name)===String(playerName));
       const id=String(profileId||player?.id||'');
-      const rank=Number((row.cells[0]?.textContent||'').match(/\\d+/)?.[0]);
+      const rank=Number((row.cells[0]?.textContent||'').match(/\d+/)?.[0]);
       if(!id||!Number.isFinite(rank)||rank<1)return;
       const fascia=row.classList.contains('rpl-ineligible')?4:rank<=4?1:rank<=8?2:rank<=12?3:4;
       map[id]={rank,fascia,fascia_value:POINTS[fascia]};
