@@ -113,6 +113,7 @@ async function injectRoyalPay(response, requestUrl) {
       if(oldButton)oldButton.remove();
       var oldOverlay=document.getElementById('rplFasciaLegendOverlay');
       if(oldOverlay)oldOverlay.remove();
+      var version=document.getElementById('rplVersionBadge');if(version)version.textContent='RPL v.11.4';
       var social=document.querySelector('.rpl-social-links');
       if(!social||document.querySelector('.rpl-fascia-legend-inline'))return;
       var bar=document.createElement('div');
