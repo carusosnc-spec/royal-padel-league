@@ -1,4 +1,5 @@
 # Fresh Pages run: avoid reusing artifacts from previous workflow attempts.
+# Trigger a clean Pages deployment after the previous run accumulated duplicate artifacts.
 # Simple workflow for deploying static content to GitHub Pages
 name: Deploy static content to Pages
 
