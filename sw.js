@@ -128,7 +128,7 @@ async function injectRoyalPay(response, requestUrl) {
   })();
   </script>`;
   if (!html.includes('id="rpl-fascia-legend-inline"')) {
-    if (/<\\/body\\s*>/i.test(html)) html = html.replace(/<\\/body\\s*>/i, fasciaLegendLayout + "</body>");
+    if (/<\/body\s*>/i.test(html)) html = html.replace(/<\/body\s*>/i, fasciaLegendLayout + "</body>");
     else html += fasciaLegendLayout;
   }
 
