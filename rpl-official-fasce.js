@@ -1,4 +1,4 @@
-/* RPL 11.2 — fasce ufficiali derivate esclusivamente dalla Classifica Generale */
+/* RPL 11.5 — fasce live dalla Classifica Generale per votazioni e distinta */
 (function(){
   'use strict';
   const POINTS={1:5,2:4,3:3,4:2};
@@ -39,10 +39,14 @@
     if(!body)return false;
     const map={};
     Array.from(body.rows||[]).forEach(row=>{
-      const img=row.querySelector('img[data-player-profile]');
+      // La Classifica Generale usa data-player-name (non data-player-profile).
+      const img=row.querySelector('img[data-player-name],img[data-player-profile]');
       if(!img)return;
-      const id=String(img.getAttribute('data-player-profile')||'');
-      const rank=Number((row.cells[0]?.textContent||'').match(/\d+/)?.[0]);
+      const profileId=img.getAttribute('data-player-profile');
+      const playerName=img.getAttribute('data-player-name');
+      const player=profileId?null:(window.dbPlayers||[]).find(p=>String(p.name)===String(playerName));
+      const id=String(profileId||player?.id||'');
+      const rank=Number((row.cells[0]?.textContent||'').match(/\\d+/)?.[0]);
       if(!id||!Number.isFinite(rank)||rank<1)return;
       const fascia=row.classList.contains('rpl-ineligible')?4:rank<=4?1:rank<=8?2:rank<=12?3:4;
       map[id]={rank,fascia,fascia_value:POINTS[fascia]};
@@ -90,8 +94,8 @@
       }
     }
     const version=document.getElementById('rplVersionBadge');
-    if(version)version.textContent='RPL v.11.2';
-    document.documentElement.dataset.rplVersion='11.2';
+    if(version)version.textContent='RPL v.11.5';
+    document.documentElement.dataset.rplVersion='11.5';
   }
 
   function schedulePaint(){
@@ -101,7 +105,7 @@
   }
 
   const originalLoad=window.loadRanking;
-  if(typeof originalLoad==='function'&&!originalLoad.__rplOfficialFasce112){
+  if(typeof originalLoad==='function'&&!originalLoad.__rplOfficialFasce115){
     const wrapped=async function(){
       const result=await originalLoad.apply(this,arguments);
       paint();
@@ -120,6 +124,43 @@
     };
     wrappedSave.__rplOfficialFasce112=true;
     window.saveMatch=wrappedSave;
+  }
+
+  // La distinta ignora le fasce storiche salvate nella riga calendario.
+  const originalDistintaPlayers=window.rplDistintaPlayers;
+  if(typeof originalDistintaPlayers==='function'&&!originalDistintaPlayers.__rplLiveFasce115){
+    const liveDistintaPlayers=function(match){
+      const players=originalDistintaPlayers.apply(this,arguments);
+      const map=window.__rplOfficialFasciaById||{};
+      players.forEach(p=>{const live=map[String(p.id)];if(live){p.fascia=Number(live.fascia);p.fasciaPoints=Number(live.fascia_value);p.rank=Number(live.rank);}});
+      const values=players.map(p=>Number(p.fasciaPoints)).filter(v=>Number.isFinite(v)&&v>0);
+      window.__rplCurrentDifficulty=values.length===4?values.reduce((a,b)=>a+b,0)/4:null;
+      return players;
+    };
+    liveDistintaPlayers.__rplLiveFasce115=true;
+    window.rplDistintaPlayers=liveDistintaPlayers;
+  }
+  // Inserisce il coefficiente calcolato sui quattro valori fascia live nel PDF.
+  const pdfPrototype=window.jspdf?.jsPDF?.prototype;
+  if(pdfPrototype&&typeof pdfPrototype.save==='function'&&!pdfPrototype.save.__rplDifficulty115){
+    const originalPdfSave=pdfPrototype.save;
+    const wrappedPdfSave=function(){
+      if(window.__rplPreparingDistinta===true&&Number.isFinite(window.__rplCurrentDifficulty)){
+        this.setFont('helvetica','bold');this.setFontSize(8);this.setTextColor(37,76,112);
+        this.text('Coefficiente di difficoltà: '+window.__rplCurrentDifficulty.toFixed(2).replace('.',','),15,76);
+      }
+      return originalPdfSave.apply(this,arguments);
+    };
+    wrappedPdfSave.__rplDifficulty115=true;pdfPrototype.save=wrappedPdfSave;
+  }
+  const originalDownloadDistinta=window.downloadDistintaPDF;
+  if(typeof originalDownloadDistinta==='function'&&!originalDownloadDistinta.__rplDifficulty115){
+    const wrappedDownloadDistinta=async function(){
+      window.__rplPreparingDistinta=true;window.__rplCurrentDifficulty=null;
+      try{return await originalDownloadDistinta.apply(this,arguments);}
+      finally{window.__rplPreparingDistinta=false;}
+    };
+    wrappedDownloadDistinta.__rplDifficulty115=true;window.downloadDistintaPDF=wrappedDownloadDistinta;
   }
 
   function start(){
