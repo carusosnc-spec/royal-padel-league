@@ -1,5 +1,5 @@
-// RPL release v.11.3 — nickname gialli e podio Royal FIP Ranking
-const CACHE_NAME = "rpl-v43";
+// RPL release v.11.4 — legenda fasce statica sotto i social
+const CACHE_NAME = "rpl-v44";
 const APP_SHELL = ["./", "./index.html", "./apple-touch-icon.png", "./favicon-32x32.png", "./manifest.webmanifest", "./rpl-header-bg.webp", "./rpl-vote-alert.js", "./royal-pay.js", "./rpl-ranking-evolution.js", "./rpl-last-sets.js", "./rpl-ranking-movement.js", "./rpl-player-logos.js", "./rpl-official-fasce.js", "./rpl-db-timestamp.js", "./rpl-offline-cache.js", "./rpl-fip-podium.js", "./paolo-cavallaro.webp"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(async c => {
@@ -22,7 +22,7 @@ self.addEventListener("activate", event => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k.startsWith("rpl-v") && k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
-    if (CACHE_NAME === "rpl-v43") {
+    if (CACHE_NAME === "rpl-v44") {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       await Promise.all(windows
         .filter(client => client.url.startsWith(self.registration.scope))
@@ -98,35 +98,37 @@ async function injectRoyalPay(response, requestUrl) {
     }
   }
 
-  // Posiziona la legenda fasce sotto Instagram/YouTube e ridimensionala,
-  // senza modificare il markup o le funzionalità del pulsante originale.
-  const legendLayout = `<style id="rpl-legend-social-layout">
-    .rpl-legend-fasce-social{display:flex!important;position:relative!important;inset:auto!important;float:none!important;width:max-content!important;max-width:90%!important;min-width:0!important;min-height:32px!important;height:auto!important;margin:8px auto 0!important;padding:7px 13px!important;border-radius:999px!important;font-size:11px!important;line-height:1.15!important;letter-spacing:.07em!important;transform:none!important;box-shadow:0 2px 10px rgba(0,0,0,.22)!important}
-    .rpl-social-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap}
+  // RPL 11.4: rimuove il vecchio pulsante e mostra la legenda statica sotto i social.
+  const fasciaLegendLayout = `<style id="rpl-fascia-legend-inline-style">
+    .rpl-fascia-legend-inline{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:clamp(7px,2.1vw,18px);width:max-content;max-width:100%;margin:12px auto 0;padding:7px 12px;border:1px solid rgba(148,173,198,.22);border-radius:999px;background:rgba(7,22,37,.88);box-shadow:0 5px 16px rgba(0,0,0,.24);color:#f8fafc}
+    .rpl-fascia-legend-item{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:clamp(8px,2.2vw,12px);font-weight:900;letter-spacing:.015em}
+    .rpl-fascia-legend-dot{display:inline-block;flex:0 0 16px;width:16px;height:16px;border:3px solid;border-radius:50%;box-sizing:border-box}
+    .rpl-fascia-legend-dot.f1{border-color:#D6A52B}.rpl-fascia-legend-dot.f2{border-color:#18C8F0}.rpl-fascia-legend-dot.f3{border-color:#16B86A}.rpl-fascia-legend-dot.f4{border-color:#A99BD8}
+    @media(max-width:420px){.rpl-fascia-legend-inline{gap:6px;padding:7px 8px}.rpl-fascia-legend-item{gap:4px;font-size:8px}.rpl-fascia-legend-dot{flex-basis:13px;width:13px;height:13px;border-width:2px}}
   </style>
-  <script id="rpl-legend-social-position">
+  <script id="rpl-fascia-legend-inline">
   (function(){
-    function placeLegend(){
+    function install(){
+      var oldButton=document.getElementById('rplFasciaLegendBtn');
+      if(oldButton)oldButton.remove();
+      var oldOverlay=document.getElementById('rplFasciaLegendOverlay');
+      if(oldOverlay)oldOverlay.remove();
       var social=document.querySelector('.rpl-social-links');
-      if(!social)return false;
-      var candidates=Array.from(document.querySelectorAll('button,a,[role="button"]'));
-      var legend=candidates.find(function(el){return /LEGGENDA\s+FASCE/i.test((el.innerText||el.textContent||'').replace(/\s+/g,' ').trim())});
-      if(!legend)return false;
-      if(legend===social || social.contains(legend))return true;
-      legend.classList.add('rpl-legend-fasce-social');
-      social.insertAdjacentElement('afterend',legend);
-      return true;
+      if(!social||document.querySelector('.rpl-fascia-legend-inline'))return;
+      var bar=document.createElement('div');
+      bar.className='rpl-fascia-legend-inline';
+      bar.setAttribute('role','group');
+      bar.setAttribute('aria-label','Colori delle quattro fasce');
+      bar.innerHTML='<div class="rpl-fascia-legend-item"><span class="rpl-fascia-legend-dot f1"></span><span>1ª FASCIA</span></div><div class="rpl-fascia-legend-item"><span class="rpl-fascia-legend-dot f2"></span><span>2ª FASCIA</span></div><div class="rpl-fascia-legend-item"><span class="rpl-fascia-legend-dot f3"></span><span>3ª FASCIA</span></div><div class="rpl-fascia-legend-item"><span class="rpl-fascia-legend-dot f4"></span><span>4ª FASCIA</span></div>';
+      social.insertAdjacentElement('afterend',bar);
     }
-    if(!placeLegend()){
-      var observer=new MutationObserver(function(){if(placeLegend())observer.disconnect()});
-      observer.observe(document.documentElement,{childList:true,subtree:true});
-      document.addEventListener('DOMContentLoaded',function(){placeLegend()},{once:true});
-    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+    window.addEventListener('load',install,{once:true});
   })();
   </script>`;
-  if (!html.includes('id="rpl-legend-social-position"')) {
-    if (/<\/body\s*>/i.test(html)) html = html.replace(/<\/body\s*>/i, legendLayout + "</body>");
-    else html += legendLayout;
+  if (!html.includes('id="rpl-fascia-legend-inline"')) {
+    if (/<\\/body\\s*>/i.test(html)) html = html.replace(/<\\/body\\s*>/i, fasciaLegendLayout + "</body>");
+    else html += fasciaLegendLayout;
   }
 
   const bootPattern = /\(async\s*\(\)\s*=>\s*\{\s*await\s+loadPlayers\(\)\s*;\s*buildSets\(\)\s*;\s*await\s+loadRanking\(\)\s*\}\)\s*\(\)\s*;?/;
