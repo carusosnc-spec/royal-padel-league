@@ -1,5 +1,12 @@
 /* Royal Padel League — mapping loghi giocatori */
 (() => {
+  // Uniforma il colore dei soprannomi nella classifica Ranking con la Generale.
+  if (!document.getElementById('rpl-ranking-nickname-gold-fix')) {
+    const style = document.createElement('style');
+    style.id = 'rpl-ranking-nickname-gold-fix';
+    style.textContent = '.rpl-ranking-player-nick{color:#ffd86a!important;}';
+    document.head.appendChild(style);
+  }
   const previous = window.logoFile;
   const playerLogos = {
     'Paolo Cavallaro': './paolo-cavallaro.webp',
