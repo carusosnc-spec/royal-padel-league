@@ -1,6 +1,6 @@
-// RPL release v.11.5 — fasce dinamiche live e coefficiente PDF
-const CACHE_NAME = "rpl-v46";
-const APP_SHELL = ["./", "./index.html", "./apple-touch-icon.png", "./favicon-32x32.png", "./manifest.webmanifest", "./rpl-header-bg.webp", "./rpl-vote-alert.js", "./royal-pay.js", "./rpl-ranking-evolution.js", "./rpl-last-sets.js", "./rpl-ranking-movement.js", "./rpl-player-logos.js", "./rpl-official-fasce.js", "./rpl-voting-live-fasce.js", "./rpl-db-timestamp.js", "./rpl-offline-cache.js", "./rpl-fip-podium.js", "./paolo-cavallaro.webp"];
+// RPL release v.11.6 — coefficiente di difficoltà nel calendario
+const CACHE_NAME = "rpl-v47";
+const APP_SHELL = ["./", "./index.html", "./apple-touch-icon.png", "./favicon-32x32.png", "./manifest.webmanifest", "./rpl-header-bg.webp", "./rpl-vote-alert.js", "./royal-pay.js", "./rpl-ranking-evolution.js", "./rpl-last-sets.js", "./rpl-ranking-movement.js?v=11.6", "./rpl-player-logos.js", "./rpl-official-fasce.js", "./rpl-voting-live-fasce.js", "./rpl-db-timestamp.js", "./rpl-offline-cache.js", "./rpl-fip-podium.js", "./paolo-cavallaro.webp"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(async c => {
     await Promise.all(APP_SHELL.map(path => c.add(path).catch(() => null)));
@@ -22,7 +22,7 @@ self.addEventListener("activate", event => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k.startsWith("rpl-v") && k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
-    if (CACHE_NAME === "rpl-v46") {
+    if (CACHE_NAME === "rpl-v47") {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       await Promise.all(windows
         .filter(client => client.url.startsWith(self.registration.scope))
@@ -84,7 +84,7 @@ async function injectRoyalPay(response, requestUrl) {
   const injectedScripts = [
     ['rpl-ranking-evolution.js', '<script src="./rpl-ranking-evolution.js?v=1" defer></script>'],
     ['rpl-last-sets.js', '<script src="./rpl-last-sets.js?v=2" defer></script>'],
-    ['rpl-ranking-movement.js', '<script src="./rpl-ranking-movement.js?v=10" defer></script>'],
+    ['rpl-ranking-movement.js', '<script src="./rpl-ranking-movement.js?v=11.6" defer></script>'],
     ['rpl-vote-alert.js', '<script src="./rpl-vote-alert.js?v=1" defer></script>'],
     ['rpl-player-logos.js', '<script src="./rpl-player-logos.js?v=1" defer></script>'],
     ['rpl-official-fasce.js', '<script src="./rpl-official-fasce.js?v=11.5" defer></script>'],
