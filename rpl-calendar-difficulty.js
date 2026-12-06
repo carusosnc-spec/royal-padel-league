@@ -66,6 +66,8 @@
 
   function start(){
     if(!document.body)return;
+    const version=document.getElementById('rplVersionBadge');
+    if(version)version.textContent='RPL v.11.8';
     const observer=new MutationObserver(schedule);
     observer.observe(document.body,{childList:true,subtree:true,characterData:true});
     schedule();
