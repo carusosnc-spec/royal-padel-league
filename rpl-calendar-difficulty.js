@@ -32,7 +32,7 @@
 
   function playerId(node){
     const value=node?.getAttribute('onclick')||'';
-    const match=value.match(/openRplPlayerProfile\\s*\\(\\s*['"]?(\\d+)/);
+    const match=value.match(/openRplPlayerProfile\s*\(\s*['"]?(\d+)/);
     return match?match[1]:null;
   }
 
