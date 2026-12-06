@@ -57,67 +57,69 @@ function init(){refresh();['ranking','partialRanking','bonusRanking','betaRankin
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
-/* RPL 11.6 — coefficiente di difficoltà nelle schede del calendario pubblico */
+/* RPL 11.7 — coefficiente live nelle schede del calendario pubblico */
 (function(){
-'use strict';
-var cache=new Map(),busy=false,pending=false,observer=null;
-var pointsByFascia={1:5,2:4,3:3,4:2};
-function style(){
- if(document.getElementById('rplCalendarDifficultyStyle'))return;
- var el=document.createElement('style');el.id='rplCalendarDifficultyStyle';
- el.textContent='.rpl-cal-difficulty{display:flex;flex-direction:column;align-items:center;gap:3px;margin:12px auto;padding:10px 14px;max-width:430px;border:1px solid rgba(255,216,106,.55);border-radius:13px;background:linear-gradient(110deg,rgba(231,185,78,.12),rgba(22,67,94,.32));text-align:center}.rpl-cal-difficulty span{font-size:10px;font-weight:900;letter-spacing:.11em;color:#ffd86a}.rpl-cal-difficulty strong{font-size:25px;line-height:1.05;font-weight:950;color:#fff}.rpl-cal-difficulty small{font-size:10px;line-height:1.3;color:#aebbc8}.rpl-public-cal-item .rpl-cal-difficulty,.rpl-cal-history-card .rpl-cal-difficulty{grid-column:1/-1;width:100%;margin:8px auto 2px;padding:8px 10px}.rpl-public-cal-item .rpl-cal-difficulty strong,.rpl-cal-history-card .rpl-cal-difficulty strong{font-size:20px}';
- document.head.appendChild(el);
-}
-function getCardId(card){
- var btn=card.querySelector('[data-rpl-bet],[data-result-calendar]');
- return btn&&(btn.getAttribute('data-rpl-bet')||btn.getAttribute('data-result-calendar'));
-}
-function markup(row){
- var vals=[1,2,3,4].map(function(i){
-  var v=row['player_'+i+'_fascia_points'];
-  if(v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v)))return Number(v);
-  var f=Number(row['player_'+i+'_fascia']);
-  if(pointsByFascia[f]!==undefined)return pointsByFascia[f];
-  var id=row['player_'+i],p=(window.dbPlayers||[]).find(function(x){return String(x.id)===String(id)});
-  if(p&&p.fascia_value!==null&&p.fascia_value!==undefined&&Number.isFinite(Number(p.fascia_value)))return Number(p.fascia_value);
-  return p?pointsByFascia[Number(p.fascia)]:null;
- });
- if(vals.some(function(v){return v===null||!Number.isFinite(v)}))return '';
- var avg=vals.reduce(function(a,b){return a+b},0)/4;
- return '<div class="rpl-cal-difficulty"><span>COEFFICIENTE DI DIFFICOLTÀ</span><strong>'+avg.toFixed(2).replace('.',',')+'</strong><small>Media dei punti fascia dei 4 giocatori · scala da 2 a 5</small></div>';
-}
-function apply(){
- var root=document.getElementById('publicCalendarContent');if(!root)return;
- style();
- root.querySelectorAll('.rpl-public-cal-main,.rpl-public-cal-item,.rpl-cal-history-card').forEach(function(card){
-  var id=getCardId(card),row=id&&cache.get(String(id));
-  if(!row||card.querySelector('.rpl-cal-difficulty'))return;
-  var anchor=card.querySelector('.rpl-public-cal-players,.rpl-public-cal-item-match');
-  if(anchor)anchor.insertAdjacentHTML('afterend',markup(row));
- });
-}
-async function load(){
- var root=document.getElementById('publicCalendarContent'),sb=window.sb;if(!root||!sb||busy)return;
- var ids=Array.from(new Set(Array.from(root.querySelectorAll('.rpl-public-cal-main,.rpl-public-cal-item,.rpl-cal-history-card')).map(getCardId).filter(Boolean).map(String)));
- var missing=ids.filter(function(id){return !cache.has(id)});
- if(!missing.length){apply();return}
- busy=true;
- try{
-  var r=await sb.from('calendar_matches').select('id,player_1,player_2,player_3,player_4,player_1_fascia,player_2_fascia,player_3_fascia,player_4_fascia,player_1_fascia_points,player_2_fascia_points,player_3_fascia_points,player_4_fascia_points').in('id',missing);
-  if(r.error)throw r.error;
-  (r.data||[]).forEach(function(row){cache.set(String(row.id),row)});
-  apply();
- }catch(e){console.warn('[RPL coefficiente difficoltà calendario]',e)}
- finally{busy=false}
-}
-function schedule(){
- if(pending)return;pending=true;
- requestAnimationFrame(function(){pending=false;load()});
-}
-function init(){
- var root=document.getElementById('publicCalendarContent');if(!root)return;
- observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true});
- schedule();window.addEventListener('hashchange',schedule);
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})(); 
+ 'use strict';
+ var pending=false;
+ var pointsByFascia={1:5,2:4,3:3,4:2};
+ function style(){
+  if(document.getElementById('rplCalendarDifficultyStyle'))return;
+  var el=document.createElement('style');el.id='rplCalendarDifficultyStyle';
+  el.textContent='.rpl-cal-difficulty{display:flex;flex-direction:column;align-items:center;gap:3px;margin:12px auto;padding:10px 14px;max-width:430px;border:1px solid rgba(255,216,106,.62);border-radius:13px;background:linear-gradient(110deg,rgba(231,185,78,.13),rgba(22,67,94,.36));text-align:center;box-sizing:border-box}.rpl-cal-difficulty span{font-size:10px;font-weight:900;letter-spacing:.11em;color:#ffd86a}.rpl-cal-difficulty strong{font-size:25px;line-height:1.05;font-weight:950;color:#fff}.rpl-cal-difficulty small{font-size:10px;line-height:1.3;color:#aebbc8}.rpl-public-cal-item .rpl-cal-difficulty{width:100%;margin:8px auto 2px;padding:8px 10px}.rpl-public-cal-item .rpl-cal-difficulty strong{font-size:20px}';
+  document.head.appendChild(el);
+ }
+ function playerByName(name){
+  var key=String(name||'').trim().toLocaleLowerCase('it');
+  if(!key)return null;
+  return (window.dbPlayers||[]).find(function(p){return String(p.name||'').trim().toLocaleLowerCase('it')===key;})
+   ||(window.calendarPlayers||[]).find(function(p){return String(p.name||'').trim().toLocaleLowerCase('it')===key;})
+   ||null;
+ }
+ function pointValue(name){
+  var p=playerByName(name);if(!p)return null;
+  var live=(window.__rplOfficialFasciaById||{})[String(p.id)];
+  if(live&&Number.isFinite(Number(live.fascia_value))&&Number(live.fascia_value)>=2&&Number(live.fascia_value)<=5)return Number(live.fascia_value);
+  if(p.fascia_value!==null&&p.fascia_value!==undefined&&p.fascia_value!==''&&Number.isFinite(Number(p.fascia_value))&&Number(p.fascia_value)>=2&&Number(p.fascia_value)<=5)return Number(p.fascia_value);
+  var fascia=Number(live&&live.fascia!==undefined?live.fascia:p.fascia);
+  return pointsByFascia[fascia]===undefined?null:pointsByFascia[fascia];
+ }
+ function namesFor(card){
+  if(card.classList.contains('rpl-public-cal-main')){
+   return Array.from(card.querySelectorAll('.rpl-cal-player .rpl-cal-name')).map(function(n){return n.textContent.trim()});
+  }
+  return Array.from(card.querySelectorAll('.rpl-public-cal-team-logos [title]')).map(function(n){return n.getAttribute('title')||''});
+ }
+ function apply(){
+  var root=document.getElementById('publicCalendarContent');if(!root)return;
+  style();
+  root.querySelectorAll('.rpl-public-cal-main,.rpl-public-cal-item').forEach(function(card){
+   var names=namesFor(card);if(names.length!==4)return;
+   var vals=names.map(pointValue);if(vals.some(function(v){return v===null}))return;
+   var avg=vals.reduce(function(a,b){return a+b},0)/4;
+   var formatted=avg.toFixed(2).replace('.',',').replace(/,00$/,'').replace(/(,\\d)0$/,'$1');
+   var badge=card.querySelector('.rpl-cal-difficulty');
+   if(!badge){
+    badge=document.createElement('div');badge.className='rpl-cal-difficulty';
+    var anchor=card.querySelector('.rpl-public-cal-players,.rpl-public-cal-item-match');
+    if(!anchor)return;
+    anchor.insertAdjacentElement('afterend',badge);
+   }
+   if(badge.dataset.value!==formatted){
+    badge.innerHTML='<span>⚖️ COEFFICIENTE DI DIFFICOLTÀ</span><strong>'+formatted+'</strong><small>Media dei punti fascia dei 4 giocatori · scala da 2 a 5</small>';
+    badge.dataset.value=formatted;
+   }
+  });
+ }
+ function schedule(){
+  if(pending)return;pending=true;
+  requestAnimationFrame(function(){pending=false;apply()});
+ }
+ function init(){
+  var root=document.getElementById('publicCalendarContent');
+  if(root)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
+  var ranking=document.getElementById('ranking');
+  if(ranking)new MutationObserver(schedule).observe(ranking,{childList:true,subtree:true,characterData:true});
+  schedule();window.addEventListener('hashchange',schedule);window.addEventListener('rpl:ranking-updated',schedule);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
