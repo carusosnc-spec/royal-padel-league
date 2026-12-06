@@ -1,6 +1,6 @@
-// RPL release v.11.7 — coefficiente live di difficoltà nel calendario
-const CACHE_NAME = "rpl-v49";
-const APP_SHELL = ["./", "./index.html", "./apple-touch-icon.png", "./favicon-32x32.png", "./manifest.webmanifest", "./rpl-header-bg.webp", "./rpl-vote-alert.js", "./royal-pay.js", "./rpl-ranking-evolution.js", "./rpl-last-sets.js", "./rpl-ranking-movement.js?v=11.7", "./rpl-player-logos.js", "./rpl-official-fasce.js", "./rpl-voting-live-fasce.js", "./rpl-db-timestamp.js", "./rpl-offline-cache.js", "./rpl-fip-podium.js", "./rpl-calendar-difficulty.js?v=11.8", "./paolo-cavallaro.webp"];
+// RPL release v.11.9 — coefficiente live di difficoltà nel calendario
+const CACHE_NAME = "rpl-v50";
+const APP_SHELL = ["./", "./index.html", "./apple-touch-icon.png", "./favicon-32x32.png", "./manifest.webmanifest", "./rpl-header-bg.webp", "./rpl-vote-alert.js", "./royal-pay.js", "./rpl-ranking-evolution.js", "./rpl-last-sets.js", "./rpl-ranking-movement.js?v=11.7", "./rpl-player-logos.js", "./rpl-official-fasce.js", "./rpl-voting-live-fasce.js", "./rpl-db-timestamp.js", "./rpl-offline-cache.js", "./rpl-fip-podium.js", "./rpl-calendar-difficulty.js?v=11.9", "./paolo-cavallaro.webp"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(async c => {
     await Promise.all(APP_SHELL.map(path => c.add(path).catch(() => null)));
@@ -22,7 +22,7 @@ self.addEventListener("activate", event => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k.startsWith("rpl-v") && k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
-    if (CACHE_NAME === "rpl-v49") {
+    if (CACHE_NAME === "rpl-v50") {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       await Promise.all(windows
         .filter(client => client.url.startsWith(self.registration.scope))
