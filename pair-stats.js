@@ -216,3 +216,35 @@
   s.setAttribute('data-rpl-ranking-movement','1');
   document.head.appendChild(s);
 })();
+
+
+// RPL Christmas 2026: cappello di Natale sul solo logo principale.
+(function rplChristmasLogoHat(){
+  function applyHat(){
+    const logo = document.querySelector('header.top img[alt="Royal Padel League"]');
+    if (!logo || logo.parentElement.classList.contains('rpl-christmas-logo-wrap')) return;
+    const style = document.createElement('style');
+    style.id = 'rpl-christmas-logo-hat';
+    style.textContent = `
+      .rpl-christmas-logo-wrap{position:relative;width:118px;height:118px;display:flex;justify-content:center;isolation:isolate}
+      .rpl-christmas-logo-wrap>img{display:block;width:118px;height:118px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 28px rgba(231,185,78,.24)}
+      .rpl-christmas-hat{position:absolute;z-index:2;top:-11px;left:23px;width:82px;height:52px;transform:rotate(8deg);pointer-events:none}
+      .rpl-christmas-hat:before{content:"";position:absolute;left:8px;top:0;width:67px;height:42px;background:linear-gradient(145deg,#ff4545 0%,#d50018 58%,#a90013 100%);clip-path:polygon(0 100%,17% 30%,48% 0,78% 12%,100% 100%);border-radius:15px 20px 4px 4px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+      .rpl-christmas-hat:after{content:"";position:absolute;left:0;top:32px;width:77px;height:15px;border-radius:12px;background:linear-gradient(180deg,#fff 0%,#e9edf2 100%);box-shadow:0 2px 4px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.9)}
+      .rpl-christmas-hat i{position:absolute;right:-1px;top:36px;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9edf2 72%,#cbd2da);box-shadow:0 2px 5px rgba(0,0,0,.3)}
+      @media(max-width:600px){.rpl-christmas-hat{transform:scale(.94) rotate(8deg);transform-origin:top left}}
+    `;
+    document.head.appendChild(style);
+    const wrap = document.createElement('div');
+    wrap.className = 'rpl-christmas-logo-wrap';
+    logo.parentNode.insertBefore(wrap, logo);
+    wrap.appendChild(logo);
+    const hat = document.createElement('span');
+    hat.className = 'rpl-christmas-hat';
+    hat.setAttribute('aria-hidden','true');
+    hat.appendChild(document.createElement('i'));
+    wrap.appendChild(hat);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyHat, {once:true});
+  else applyHat();
+})();
