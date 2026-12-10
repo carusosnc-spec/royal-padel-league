@@ -123,3 +123,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+/* Christmas logo: hat aligned to the upper-left edge of the official crest. */
+(function(){
+  var apply = function(){
+    if(document.getElementById('rplChristmasHatPositionFix')) return;
+    var style = document.createElement('style');
+    style.id = 'rplChristmasHatPositionFix';
+    style.textContent = '.rpl-christmas-logo-wrap .rpl-santa-hat-overlay{width:94px;height:58px;left:calc(50% - 59px);top:-21px;transform:rotate(-7deg);transform-origin:72% 78%}' +
+      '@media(max-width:480px){.rpl-christmas-logo-wrap .rpl-santa-hat-overlay{width:88px;height:54px;left:calc(50% - 55px);top:-19px}}';
+    document.head.appendChild(style);
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',apply,{once:true}); else apply();
+})();
