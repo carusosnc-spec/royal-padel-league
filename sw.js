@@ -190,7 +190,7 @@ async function injectRoyalPay(response, requestUrl) {
   })();
   </script>`;
   if (!html.includes('id="rpl-christmas-edition-2026"')) {
-    if (/<\\/body\\s*>/i.test(html)) html = html.replace(/<\\/body\\s*>/i, christmasEdition + "</body>");
+    if (/<\/body\s*>/i.test(html)) html = html.replace(/<\/body\s*>/i, christmasEdition + "</body>");
     else html += christmasEdition;
   }
 
