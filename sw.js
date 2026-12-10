@@ -1,5 +1,5 @@
 // RPL release v.11.9 — coefficiente live di difficoltà nel calendario
-const CACHE_NAME = "rpl-v50";
+const CACHE_NAME = "rpl-v51";
 const APP_SHELL = ["./", "./index.html", "./apple-touch-icon.png", "./favicon-32x32.png", "./manifest.webmanifest", "./rpl-header-bg.webp", "./rpl-vote-alert.js", "./royal-pay.js", "./rpl-ranking-evolution.js", "./rpl-last-sets.js", "./rpl-ranking-movement.js?v=11.7", "./rpl-player-logos.js", "./rpl-official-fasce.js", "./rpl-voting-live-fasce.js", "./rpl-db-timestamp.js", "./rpl-offline-cache.js", "./rpl-fip-podium.js", "./rpl-calendar-difficulty.js?v=11.9", "./paolo-cavallaro.webp"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(async c => {
@@ -22,7 +22,7 @@ self.addEventListener("activate", event => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k.startsWith("rpl-v") && k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
-    if (CACHE_NAME === "rpl-v50") {
+    if (CACHE_NAME === "rpl-v51") {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       await Promise.all(windows
         .filter(client => client.url.startsWith(self.registration.scope))
@@ -149,6 +149,51 @@ async function injectRoyalPay(response, requestUrl) {
     const diagnostic = '<script>window.addEventListener("load",function(){if(!window.RPLOfflineBoot){var s=document.getElementById("status");if(s)s.textContent="Avvio offline non attivo: aggiorna la pagina con Internet."}});</script>';
     if (/<\/body\s*>/i.test(html)) html = html.replace(/<\/body\s*>/i, diagnostic + "</body>");
   }
+
+  // RPL Christmas Edition 2026: visual-only layer, automatically expires after 6 January 2027.
+  const christmasEdition = `<style id="rpl-christmas-edition-2026-style">
+    .rpl-christmas-banner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:12px auto 13px;padding:10px 18px;max-width:440px;border:1px solid rgba(231,185,78,.58);border-radius:14px;background:linear-gradient(110deg,rgba(8,28,47,.88),rgba(17,39,58,.92),rgba(8,28,47,.88));box-shadow:0 0 22px rgba(231,185,78,.12),inset 0 0 18px rgba(255,255,255,.025);position:relative;overflow:hidden}
+    .rpl-christmas-banner:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 25%,rgba(255,216,106,.09) 48%,transparent 70%);transform:translateX(-100%);animation:rplChristmasShimmer 7s ease-in-out infinite}
+    .rpl-christmas-title{color:#ffdf83;font-size:clamp(11px,2.7vw,14px);font-weight:900;letter-spacing:.16em;text-align:center;text-shadow:0 0 12px rgba(255,216,106,.22)}
+    .rpl-christmas-subtitle{color:#d8e5f0;font-size:10px;letter-spacing:.08em;text-align:center}
+    @keyframes rplChristmasShimmer{0%,65%,100%{transform:translateX(-100%)}85%{transform:translateX(100%)}}
+    #rplChristmasSnow{position:fixed;inset:0;width:100%;height:100%;z-index:9998;pointer-events:none;opacity:.72}
+    @media(max-width:600px){.rpl-christmas-banner{margin:10px auto 11px;padding:9px 12px;max-width:94%}.rpl-christmas-title{letter-spacing:.11em}#rplChristmasSnow{opacity:.55}}
+    @media(prefers-reduced-motion:reduce){.rpl-christmas-banner:before{animation:none}}
+  </style>
+  <script id="rpl-christmas-edition-2026">
+  (function(){
+    'use strict';
+    if(new Date()>new Date(2027,0,6,23,59,59,999))return;
+    function install(){
+      var header=document.querySelector('header.top');
+      if(header&&!header.querySelector('.rpl-christmas-banner')){
+        var banner=document.createElement('div');
+        banner.className='rpl-christmas-banner';banner.setAttribute('role','note');
+        banner.innerHTML='<div class="rpl-christmas-title">👑 ROYAL CHRISTMAS EDITION 🎾</div><div class="rpl-christmas-subtitle">UN NATALE DA CAMPIONI · FINO AL 6 GENNAIO</div>';
+        var utility=header.querySelector('.rpl-top-utility-v900');
+        if(utility)header.insertBefore(banner,utility);else header.appendChild(banner);
+      }
+      if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      if(document.getElementById('rplChristmasSnow'))return;
+      var canvas=document.createElement('canvas');canvas.id='rplChristmasSnow';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);
+      var ctx=canvas.getContext('2d');if(!ctx){canvas.remove();return;}
+      var w=0,h=0,dpr=1,flakes=[],count=Math.min(58,Math.max(28,Math.round((window.innerWidth||900)/17))),frame=0;
+      function resize(){dpr=Math.min(window.devicePixelRatio||1,1.5);w=window.innerWidth;h=window.innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);}
+      function flake(randomY){return{x:Math.random()*w,y:randomY?Math.random()*h:-8,r:1+Math.random()*2.2,s:.45+Math.random()*1.05,drift:(Math.random()-.5)*.55,phase:Math.random()*Math.PI*2,gold:Math.random()<.13,alpha:.35+Math.random()*.5};}
+      function seed(){flakes=[];for(var i=0;i<count;i++)flakes.push(flake(true));}
+      resize();seed();
+      function draw(){if(document.hidden){requestAnimationFrame(draw);return;}ctx.clearRect(0,0,w,h);frame++;for(var i=0;i<flakes.length;i++){var f=flakes[i];f.y+=f.s;f.x+=f.drift+Math.sin(frame*.008+f.phase)*.24;if(f.y>h+8){flakes[i]=flake(false);continue;}if(f.x<-8)f.x=w+8;if(f.x>w+8)f.x=-8;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle=f.gold?'rgba(255,216,106,'+(f.alpha*.78)+')':'rgba(255,255,255,'+f.alpha+')';ctx.fill();}requestAnimationFrame(draw);}
+      window.addEventListener('resize',function(){resize();seed();},{passive:true});draw();
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+  })();
+  </script>`;
+  if (!html.includes('id="rpl-christmas-edition-2026"')) {
+    if (/<\\/body\\s*>/i.test(html)) html = html.replace(/<\\/body\\s*>/i, christmasEdition + "</body>");
+    else html += christmasEdition;
+  }
+
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   headers.delete("content-encoding");
