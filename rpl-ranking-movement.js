@@ -136,3 +136,45 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',apply,{once:true}); else apply();
 })();
+
+
+/* RPL Royal Climb: dopo la conferma ufficiale, richiede al server le notifiche personali di cambio posizione. */
+(function(){
+  'use strict';
+  function install(){
+    var original=window.confirmPendingMatch;
+    if(typeof original!=='function'||original.__rplRankingPushWrapped)return false;
+    var wrapped=async function(matchId){
+      await original.apply(this,arguments);
+      try{
+        var sb=window.sb;
+        if(!sb||!sb.from||!sb.functions)return;
+        var check=await sb.from('matches').select('id,approval_status').eq('id',matchId).maybeSingle();
+        if(check.error)throw check.error;
+        if(!check.data||check.data.approval_status!=='confirmed')return;
+        var response=await sb.functions.invoke('rpl-notifications',{
+          body:{action:'ranking_movement',match_id:Number(matchId)}
+        });
+        if(response.error)throw response.error;
+        var result=response.data||{};
+        console.info('[RPL Royal Climb] Esito notifiche cambio posizione:',result);
+        var status=document.getElementById('operatorConfirmMsg');
+        if(status&&result.ok){
+          var extra=' · Cambi posizione: '+Number(result.changed||0)+' · Notifiche personali inviate: '+Number(result.sent||0)+'.';
+          if(!status.textContent.includes('Notifiche personali inviate:'))status.textContent+=extra;
+        }
+      }catch(error){
+        console.warn('[RPL Royal Climb] Invio notifiche cambio posizione non riuscito:',error);
+        var status=document.getElementById('operatorConfirmMsg');
+        if(status&&status.classList.contains('ok'))status.textContent+=' · Verificare notifiche cambio posizione.';
+      }
+    };
+    wrapped.__rplRankingPushWrapped=true;
+    window.confirmPendingMatch=wrapped;
+    return true;
+  }
+  if(!install()){
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
+    else setTimeout(install,0);
+  }
+})();
